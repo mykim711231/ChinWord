@@ -50,8 +50,11 @@ export type VoiceMode = "device" | "recorded";
 
 let voiceModeProvider: (() => VoiceMode | null) | null = null;
 let voiceUriProvider: (() => string | null) | null = null;
+let volumeProvider: (() => number | null) | null = null;
 export function setVoiceUriProvider(fn: (() => string | null) | null): void { voiceUriProvider = fn; }
+export function setVolumeProvider(fn: (() => number | null) | null): void { volumeProvider = fn; }
 function preferredVoiceUri(): string | null { try { return voiceUriProvider?.() ?? null; } catch { return null; } }
+function preferredVolume(): number { try { const v = volumeProvider?.(); return typeof v === 'number' ? Math.max(0, Math.min(1, v)) : 1; } catch { return 1; } }
 
 export function setVoiceModeProvider(
   fn: (() => VoiceMode | null) | null,
@@ -273,6 +276,7 @@ function playPrerecorded(
   a.preload = "auto";
   a.src = url;
   a.playbackRate = rate;
+  a.volume = preferredVolume();
   a.onended = (): void => {
     if (currentAudio === a) currentAudio = null;
     if (epoch !== speakEpoch) return;
@@ -327,6 +331,7 @@ function configureUtterance(
     u.lang = opts.lang || "zh-CN";
   }
   u.rate = opts.rate ?? 0.9;
+  u.volume = preferredVolume();
 }
 
 /** Cancel only when something is queued — avoids iOS race. */
@@ -582,6 +587,7 @@ export function speakKoreanAsync(
       u.lang = koVoice.lang;
     }
     u.rate = opts.rate ?? 1.0;
+    u.volume = preferredVolume();
 
     let finished = false;
     let watchdog: number | null = null;

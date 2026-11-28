@@ -9,11 +9,13 @@ import {
   HardDrive,
   Loader2,
   Mountain,
+  RefreshCw,
   ScrollText,
   Sprout,
   Trash2,
   Upload,
   Volume2,
+  HelpCircle,
 } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { PageShell } from "@/components/PageShell";
@@ -48,6 +50,7 @@ import {
   bulkDownloadTier,
   getTtsTierMetas,
   tierFiles,
+  wifiConnectionState,
   type BulkProgress,
   type TtsTier,
   type TtsTierMeta,
@@ -181,11 +184,28 @@ export default function Settings() {
   // 페이지 하단에 잠깐 떴다 사라지는 알림으로 결과만 전달. aria-live=polite 로
   // 스크린리더에도 변경을 알린다.
   const [toast, setToast] = useState<string | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 2200);
     return () => window.clearTimeout(t);
   }, [toast]);
+
+  async function checkForUpdate() {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update();
+      }
+      setToast("업데이트를 확인했습니다");
+    } catch {
+      setToast("업데이트 확인에 실패했습니다");
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }
 
   async function fullReset() {
     if (!confirm("학습 기록을 포함한 모든 데이터를 삭제할까요?")) return;
@@ -199,22 +219,6 @@ export default function Settings() {
       <TopBar title="설정" />
       <div className="space-y-3 mt-2">
         <SectionHeader title="화면" />
-        <Row label="글자 크기">
-          <SegmentedButtons<FontScale>
-            value={s.fontScale}
-            options={[
-              { value: "sm", label: "작게" },
-              { value: "md", label: "보통" },
-              { value: "lg", label: "크게" },
-              { value: "xl", label: "매우" },
-            ]}
-            onChange={(v) => {
-              s.setFontScale(v);
-              applySettingsToDom();
-            }}
-          />
-        </Row>
-
         {/* 화면 테마 — 5종을 한 줄 세그먼트로(SMCB 동일 유형). flex-1 로 균등
             분배해 좁은 화면에서도 가로 오버플로 없이 들어간다. */}
         <div className="card">
@@ -252,6 +256,34 @@ export default function Settings() {
             })}
           </div>
         </div>
+
+        <Row label="글자 크기">
+          <SegmentedButtons<FontScale>
+            value={s.fontScale}
+            options={[
+              { value: "sm", label: "작게" },
+              { value: "md", label: "보통" },
+              { value: "lg", label: "크게" },
+              { value: "xl", label: "매우" },
+            ]}
+            onChange={(v) => {
+              s.setFontScale(v);
+              applySettingsToDom();
+            }}
+          />
+        </Row>
+
+        <Row label="표시 모드">
+          <SegmentedButtons<DisplayMode>
+            value={s.displayMode}
+            options={[
+              { value: "all", label: "전체" },
+              { value: "hanzi-pinyin", label: "한자+병음" },
+              { value: "hanzi-only", label: "한자만" },
+            ]}
+            onChange={(v) => s.setDisplayMode(v)}
+          />
+        </Row>
 
         {/* 청색광 차단 — 테마와 독립. 끔/약/중/강 4단계 세그먼트. 켜면 화면
             전체에 따뜻한 앰버 톤을 덧씌워 청색 성분을 줄인다. */}
@@ -291,87 +323,14 @@ export default function Settings() {
           </div>
         </div>
 
-        <Row label="표시 모드">
-          <SegmentedButtons<DisplayMode>
-            value={s.displayMode}
-            options={[
-              { value: "all", label: "전체" },
-              { value: "hanzi-pinyin", label: "한자+병음" },
-              { value: "hanzi-only", label: "한자만" },
-            ]}
-            onChange={(v) => s.setDisplayMode(v)}
-          />
-        </Row>
-
-        <SectionHeader title="음성 재생 방식" />
-        <Row
-          label="재생 방식"
-          hint="녹음 음성은 음질이 일정하고 오프라인에 강해요. 기기 음성은 데이터·용량을 아낍니다."
-        >
-          <SegmentedButtons<VoiceMode>
-            value={s.voiceMode}
-            options={[
-              { value: "recorded", label: "녹음 음성" },
-              { value: "device", label: "기기 음성" },
-            ]}
-            onChange={(v) => s.setVoiceMode(v)}
-          />
-        </Row>
-
-        <SectionHeader title="음성 (TTS)" />
-        <Row label="TTS 속도" hint={`${s.ttsRate.toFixed(2)}×`}>
-          <input
-            type="range"
-            min={0.5}
-            max={1.5}
-            step={0.05}
-            value={s.ttsRate}
-            onChange={(e) => s.setTtsRate(Number(e.target.value))}
-            className="w-40"
-          />
-        </Row>
-
-        <Row label="이어듣기 간격" hint={`${(s.ttsGapMs / 1000).toFixed(1)}초`}>
-          <input
-            type="range"
-            min={500}
-            max={3000}
-            step={100}
-            value={s.ttsGapMs}
-            onChange={(e) => s.setTtsGapMs(Number(e.target.value))}
-            className="w-40"
-          />
-        </Row>
-
-        <VoiceSelector />
-        <VoiceHelp />
-        <SectionHeader title="플래시카드" />
-        <Row
-          label="플래시카드 문제 방향(기본)"
-          hint="한자→뜻: 한자 보고 뜻 맞히기 · 뜻→한자: 뜻 보고 한자 떠올리기 · 혼합: 둘을 섞어서 출제."
-        >
-          <SegmentedButtons<FlashcardDirection>
-            value={fcDirection}
-            options={[
-              { value: "hanzi-first", label: "한자→뜻" },
-              { value: "meaning-first", label: "뜻→한자" },
-              { value: "mixed", label: "혼합" },
-            ]}
-            onChange={setFcDirection}
-          />
-        </Row>
-
-        <Row
-          label="답 보기 때 음성"
-          hint="한자→뜻 방향에서 '답 보기'를 누르면 음성을 한 번 더 들려줘요. 자동 음성 재생이 켜져 있을 때 적용돼요."
-        >
+        <Row label="재생 중 화면 꺼짐 방지" hint="듣기 학습 중 화면이 자동으로 꺼지지 않게 해요.">
           <SegmentedButtons<"on" | "off">
-            value={s.revealSpeak ? "on" : "off"}
+            value={s.keepAwake ? "on" : "off"}
             options={[
               { value: "on", label: "켜짐" },
               { value: "off", label: "꺼짐" },
             ]}
-            onChange={(v) => s.setRevealSpeak(v === "on")}
+            onChange={(v) => s.setKeepAwake(v === "on")}
           />
         </Row>
 
@@ -426,6 +385,36 @@ export default function Settings() {
           />
         </Row>
 
+        <SectionHeader title="플래시카드" />
+        <Row
+          label="플래시카드 문제 방향(기본)"
+          hint="한자→뜻: 한자 보고 뜻 맞히기 · 뜻→한자: 뜻 보고 한자 떠올리기 · 혼합: 둘을 섞어서 출제."
+        >
+          <SegmentedButtons<FlashcardDirection>
+            value={fcDirection}
+            options={[
+              { value: "hanzi-first", label: "한자→뜻" },
+              { value: "meaning-first", label: "뜻→한자" },
+              { value: "mixed", label: "혼합" },
+            ]}
+            onChange={setFcDirection}
+          />
+        </Row>
+
+        <Row
+          label="답 보기 때 음성"
+          hint="한자→뜻 방향에서 '답 보기'를 누르면 음성을 한 번 더 들려줘요. 자동 음성 재생이 켜져 있을 때 적용돼요."
+        >
+          <SegmentedButtons<"on" | "off">
+            value={s.revealSpeak ? "on" : "off"}
+            options={[
+              { value: "on", label: "켜짐" },
+              { value: "off", label: "꺼짐" },
+            ]}
+            onChange={(v) => s.setRevealSpeak(v === "on")}
+          />
+        </Row>
+
         <Row
           label="자동 음성 재생"
           hint="플래시카드에서 카드가 바뀌면 자동으로 중국어 음성이 한 번 재생돼요. 도서관 등 조용한 곳에서는 꺼 두세요."
@@ -440,16 +429,94 @@ export default function Settings() {
           />
         </Row>
 
-        <SectionHeader title="오프라인 저장" />
-        {s.voiceMode === "recorded" ? <TtsBulkCard onToast={setToast} /> : null}
+        <SectionHeader title="음성 재생 방식" />
+        <Row
+          label="재생 방식"
+          hint="녹음 음성은 음질이 일정하고 오프라인에 강해요. 기기 음성은 데이터·용량을 아낍니다."
+        >
+          <SegmentedButtons<VoiceMode>
+            value={s.voiceMode}
+            options={[
+              { value: "recorded", label: "녹음 음성" },
+              { value: "device", label: "기기 음성" },
+            ]}
+            onChange={(v) => s.setVoiceMode(v)}
+          />
+        </Row>
+
+        <SectionHeader title="음성 (TTS)" />
+        <Row label="TTS 속도" hint={`${s.ttsRate.toFixed(2)}×`}>
+          <input
+            type="range"
+            min={0.5}
+            max={1.5}
+            step={0.05}
+            value={s.ttsRate}
+            onChange={(e) => s.setTtsRate(Number(e.target.value))}
+            className="w-40"
+          />
+        </Row>
+
+        <Row label="TTS 음량" hint={`${Math.round(s.ttsVolume * 100)}%`}>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={s.ttsVolume}
+            onChange={(e) => s.setTtsVolume(Number(e.target.value))}
+            className="w-40"
+          />
+        </Row>
+
+        <Row label="이어듣기 간격" hint={`${(s.ttsGapMs / 1000).toFixed(1)}초`}>
+          <input
+            type="range"
+            min={500}
+            max={3000}
+            step={100}
+            value={s.ttsGapMs}
+            onChange={(e) => s.setTtsGapMs(Number(e.target.value))}
+            className="w-40"
+          />
+        </Row>
+
+        <VoiceSelector />
+        <VoiceHelp />
 
         <VoiceDiagnostic rate={s.ttsRate} voiceMode={s.voiceMode} />
 
-        <SectionHeader title="저장 공간" />
-        <StoragePanel onToast={setToast} />
+        <SectionHeader title="앱 업데이트" subtitle="기존에 설치한 앱에서 계속 사용해요." />
+        <Row label="업데이트 확인" hint="새 버전이 있으면 다음 실행 때 자동 적용돼요.">
+          <button
+            type="button"
+            onClick={() => void checkForUpdate()}
+            disabled={checkingUpdate}
+            className="btn-ghost text-sm border border-divider inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <RefreshCw size={14} aria-hidden className={checkingUpdate ? "animate-spin" : ""} />
+            {checkingUpdate ? "확인 중…" : "확인"}
+          </button>
+        </Row>
+        <SectionHeader title="오프라인 저장" />
+        <Row label="Wi-Fi에서만 음성 받기" hint="모바일 데이터 사용을 줄이고 Wi-Fi에서만 오프라인 음성을 받아요.">
+          <SegmentedButtons<"on" | "off">
+            value={s.wifiOnly ? "on" : "off"}
+            options={[
+              { value: "on", label: "켜짐" },
+              { value: "off", label: "꺼짐" },
+            ]}
+            onChange={(v) => s.setWifiOnly(v === "on")}
+          />
+        </Row>
+
+        {s.voiceMode === "recorded" ? <TtsBulkCard onToast={setToast} /> : null}
 
         <SectionHeader title="학습 기록 백업" />
         <BackupPanel onToast={setToast} />
+
+        <SectionHeader title="저장 공간" />
+        <StoragePanel onToast={setToast} />
 
         <Row label="전체 초기화" hint="설정 + 즐겨찾기 + SRS 카드 + 캐시 모두 삭제">
           <button type="button" className="btn-ghost text-sm border border-primary text-primary" onClick={fullReset}>
@@ -457,13 +524,15 @@ export default function Settings() {
           </button>
         </Row>
 
-        <SectionHeader title="Chrome에서 다시 설치" />
-        <a href={openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}`)} className="card block text-center text-sm font-semibold text-primary">Chrome에서 열고 다시 설치</a>
+        <SectionHeader title="앱 설치" />
+        <Row label="설치" hint="Samsung Internet에서는 Chrome 선택창이 뜰 수 있어요.">
+          <a href={openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}`)} className="btn-ghost text-sm border border-primary text-primary">Chrome에서 설치</a>
+        </Row>
         <SectionHeader title="정보" />
-        <Link to="/about" className="card flex items-center justify-between" aria-label="정보 페이지">
+        <Link to="/about" className="card flex items-center justify-between" aria-label="도움말 및 앱 정보">
           <div>
-            <div className="font-medium">정보</div>
-            <div className="text-xs text-muted mt-0.5">버전 · 라이선스 · 콘텐츠 안내</div>
+            <div className="font-medium inline-flex items-center gap-1.5"><HelpCircle size={16} aria-hidden /> 도움말 · 앱 정보</div>
+            <div className="text-xs text-muted mt-0.5">설치·음성 안내 · 버전 · 라이선스</div>
           </div>
           <ChevronRight size={18} aria-hidden className="text-muted" />
         </Link>
@@ -684,6 +753,7 @@ function TtsBulkCard({ onToast }: { onToast: (m: string) => void }) {
   const metas = getTtsTierMetas();
   const tiers = useSettings((st) => st.ttsBulkTiers);
   const setTier = useSettings((st) => st.setTtsBulkTier);
+  const wifiOnly = useSettings((st) => st.wifiOnly);
 
   const [runningTier, setRunningTier] = useState<TtsTier | null>(null);
   const [live, setLive] = useState<BulkProgress | null>(null);
@@ -741,6 +811,16 @@ function TtsBulkCard({ onToast }: { onToast: (m: string) => void }) {
 
   async function start(meta: TtsTierMeta) {
     if (runningTier) return; // 한 번에 한 급수만
+    if (wifiOnly) {
+      const state = wifiConnectionState();
+      if (state === "not-wifi") {
+        onToast("Wi-Fi에서만 받기 설정이 켜져 있어요");
+        return;
+      }
+      if (state === "unknown" && !confirm("Wi-Fi 연결을 확인할 수 없어요. 이 묶음을 계속 받을까요?")) {
+        return;
+      }
+    }
     abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;

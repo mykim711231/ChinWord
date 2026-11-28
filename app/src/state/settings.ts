@@ -68,6 +68,7 @@ type State = {
   themeMode: ThemeMode;
   displayMode: DisplayMode;
   ttsRate: number;          // 0.5 ~ 1.5
+  ttsVolume: number;        // 0 ~ 1
   ttsVoiceUri: string | null;
   ttsGapMs: number;         // 500 ~ 3000
   voiceMode: VoiceMode;     // 'recorded'(기본) | 'device'
@@ -83,6 +84,8 @@ type State = {
   slowStart: boolean;
   ttsBulkTiers: Record<TtsTier, TtsTierState>;
   blueLight: BlueLightLevel; // 청색광 차단 필터 강도(0=끔)
+  keepAwake: boolean;       // 학습 중 화면 꺼짐 방지
+  wifiOnly: boolean;        // Wi-Fi에서만 음성 다운로드
   installPromptDismissedAt: number | null;
 };
 
@@ -91,6 +94,7 @@ type Actions = {
   setThemeMode: (v: ThemeMode) => void;
   setDisplayMode: (v: DisplayMode) => void;
   setTtsRate: (v: number) => void;
+  setTtsVolume: (v: number) => void;
   setTtsVoiceUri: (v: string | null) => void;
   setTtsGapMs: (v: number) => void;
   setVoiceMode: (v: VoiceMode) => void;
@@ -101,6 +105,8 @@ type Actions = {
   setSlowStart: (v: boolean) => void;
   setTtsBulkTier: (tier: TtsTier, patch: Partial<TtsTierState>) => void;
   setBlueLight: (v: BlueLightLevel) => void;
+  setKeepAwake: (v: boolean) => void;
+  setWifiOnly: (v: boolean) => void;
   dismissInstallPrompt: () => void;
 };
 
@@ -111,6 +117,7 @@ export const useSettings = create<State & Actions>()(
       themeMode: "light",
       displayMode: "all",
       ttsRate: 0.9,
+      ttsVolume: 1,
       ttsVoiceUri: null,
       ttsGapMs: 1000,
       voiceMode: "recorded",
@@ -121,11 +128,14 @@ export const useSettings = create<State & Actions>()(
       slowStart: true,
       ttsBulkTiers: defaultTtsBulkTiers(),
       blueLight: 0,
+      keepAwake: true,
+      wifiOnly: false,
       installPromptDismissedAt: null,
       setFontScale: (v) => set({ fontScale: v }),
       setThemeMode: (v) => set({ themeMode: v }),
       setDisplayMode: (v) => set({ displayMode: v }),
       setTtsRate: (v) => set({ ttsRate: v }),
+      setTtsVolume: (v) => set({ ttsVolume: Math.max(0, Math.min(1, v)) }),
       setTtsVoiceUri: (v) => set({ ttsVoiceUri: v }),
       setTtsGapMs: (v) => set({ ttsGapMs: v }),
       setRevealSpeak: (v) => set({ revealSpeak: v }),
@@ -149,12 +159,14 @@ export const useSettings = create<State & Actions>()(
           },
         })),
       setBlueLight: (v) => set({ blueLight: v }),
+      setKeepAwake: (v) => set({ keepAwake: v }),
+      setWifiOnly: (v) => set({ wifiOnly: v }),
       dismissInstallPrompt: () => set({ installPromptDismissedAt: Date.now() }),
     }),
     {
       name: "chinword/settings",
       storage: createIdbStorage(),
-      version: 2,
+      version: 3,
       // version 변경 시 migrate 가 없으면 Zustand persist 는 stored state 를 통째로
       // 폐기하고 초기값으로 대체한다 → 사용자가 맞춰놓은 폰트/테마/표시모드/ttsRate
       // 가 앱 업데이트마다 무음 초기화됨. srsStore·flashcards 와 동일한 항등 패턴.
@@ -166,6 +178,9 @@ export const useSettings = create<State & Actions>()(
         delete s.ttsBulkStatus;
         delete s.ttsBulkProgress;
         if (!s.ttsBulkTiers) s.ttsBulkTiers = defaultTtsBulkTiers();
+        if (typeof s.keepAwake !== 'boolean') s.keepAwake = true;
+        if (typeof s.ttsVolume !== 'number') s.ttsVolume = 1;
+        if (typeof s.wifiOnly !== 'boolean') s.wifiOnly = false;
         return s as State & Actions;
       },
       // 다운로드 중 앱이 종료됐다면 'downloading' 이 남아 영원히 "받는 중"으로
@@ -192,9 +207,10 @@ export const useSettings = create<State & Actions>()(
 // tts 모듈에 현재 재생 방식 공급 — 호출자가 opts.voiceMode 를 빠뜨려도
 // speak()/speakAsync()/speakSequence* 가 사용자 설정을 강제 적용한다.
 // 동적 import: 부팅 차단 번들에 tts 청크를 넣지 않으면서, 첫 발화 전에 등록.
-void import("@/lib/tts").then(({ setVoiceModeProvider, setVoiceUriProvider }) => {
+void import("@/lib/tts").then(({ setVoiceModeProvider, setVoiceUriProvider, setVolumeProvider }) => {
   setVoiceModeProvider(() => useSettings.getState().voiceMode);
-setVoiceUriProvider(() => useSettings.getState().ttsVoiceUri);
+  setVoiceUriProvider(() => useSettings.getState().ttsVoiceUri);
+  setVolumeProvider(() => useSettings.getState().ttsVolume);
 });
 
 /** Apply CSS variables / dark class / font-size class based on settings. */

@@ -135,8 +135,15 @@ function detectNetworkCondition(): NetCondition {
   if (conn.type === "wifi" || conn.type === "ethernet") return "wifi";
   if (conn.effectiveType === "2g" || conn.effectiveType === "3g")
     return "cellular";
-  if (conn.effectiveType === "4g") return "wifi";
+  if (conn.effectiveType === "4g") return "unknown";
   return "unknown";
+}
+
+export function wifiConnectionState(): "wifi" | "not-wifi" | "unknown" {
+  const condition = detectNetworkCondition();
+  if (condition === "wifi") return "wifi";
+  if (condition === "unknown") return "unknown";
+  return "not-wifi";
 }
 
 function defaultExpensiveConfirm(

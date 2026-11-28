@@ -131,7 +131,9 @@ export function InstallPrompt() {
     os === "ios"
       ? { label: "iPhone에 설치", icon: <AppleLogo size={14} /> }
       : os === "android"
-      ? { label: "Android에 설치", icon: <AndroidLogo size={16} /> }
+      ? samsungAvailable
+        ? { label: "Chrome에서 설치", icon: <AndroidLogo size={16} /> }
+        : { label: "Android에 설치", icon: <AndroidLogo size={16} /> }
       : os === "windows"
       ? { label: "Windows에 설치", icon: <Monitor size={16} /> }
       : os === "mac"
@@ -160,7 +162,7 @@ export function InstallPrompt() {
       return;
     }
     if (samsungAvailable) {
-      window.location.href = openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}`);
+      setSamsungModal(true);
       return;
     }
     void handlePromptInstall();
@@ -370,7 +372,16 @@ function SamsungInstallModal({
       onClose={onClose}
     >
       <p className="text-sm text-muted mb-4">
-        자동 설치 창이 뜨지 않으면 아래 방법을 따라주세요.
+        Chrome을 선택하면 설치 화면으로 이동해요. 선택창에서 Chrome을 골라 주세요.
+      </p>
+      <a
+        href={openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}`)}
+        className="mb-4 block w-full rounded-full bg-primary text-white text-sm font-semibold py-3 text-center"
+      >
+        Chrome에서 설치
+      </a>
+      <p className="text-sm text-muted mb-4">
+        Samsung Internet에서 설치하려면 아래 방법을 따라주세요.
       </p>
       <p className="text-xs text-fg mb-4 p-3 rounded-lg bg-primary-soft inline-flex items-start gap-1.5">
         <Lightbulb size={14} aria-hidden className="flex-none mt-0.5" />
