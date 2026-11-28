@@ -53,7 +53,7 @@ import {
   type TtsTierMeta,
 } from "@/lib/ttsBulkDownload";
 import type { TtsTierState } from "@/state/settings";
-import { cleanVoices } from "@/lib/voiceList";
+import { cleanVoices, watchVoices } from "@/lib/voiceList";
 import { isIOS } from "@/lib/inapp";
 
 function Row({
@@ -143,9 +143,8 @@ function VoiceSelector() {
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const update = () => setVoices(cleanVoices(window.speechSynthesis.getVoices(), "zh-CN"));
-    update();
-    window.speechSynthesis.addEventListener("voiceschanged", update);
-    return () => window.speechSynthesis.removeEventListener("voiceschanged", update);
+    const stopVoices = watchVoices(update);
+    return () => stopVoices();
   }, []);
   return (
     <Row
@@ -162,7 +161,7 @@ function VoiceSelector() {
         <option value="">자동</option>
         {voices.map((voice) => (
           <option key={voice.voiceURI} value={voice.voiceURI}>
-            {voice.name} · {voice.lang} · {voice.localService !== false ? "기기" : "온라인"}
+            {voice.name} · {voice.lang}{voice.localService === false ? " · 온라인" : ""}
           </option>
         ))}
       </select>
