@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { onPlaybackExit } from "@/lib/playbackLifecycle";
 import { useNavigate } from "react-router-dom";
 import HanziWriter from "hanzi-writer";
 import {
@@ -298,7 +299,7 @@ export default function StrokesPlay(): JSX.Element {
   useEffect(() => {
     if (!hydrated) return;
     if (queue.length === 0) return;
-    if (!playing) return;
+    if (!playing || document.hidden) return;
     if (finished) return;
     if (index >= queue.length) {
       if (loopRef.current) {
@@ -390,6 +391,11 @@ export default function StrokesPlay(): JSX.Element {
   }, [hydrated, queue, index, rep, playing, finished, ready, buildId, animateOne, wait]);
 
   useEffect(() => () => { acRef.current?.abort(); cancelSpeak(); }, []);
+  useEffect(() => onPlaybackExit(() => {
+    acRef.current?.abort();
+    cancelSpeak();
+    setPlaying(false);
+  }), []);
 
   function onTogglePlay() {
     unlock();

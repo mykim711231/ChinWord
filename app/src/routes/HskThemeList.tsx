@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { onPlaybackExit } from "@/lib/playbackLifecycle";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Play, Square, Repeat, PenLine } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
@@ -52,6 +53,7 @@ export default function HskThemeList() {
   const [filter, setFilter] = useState("");
   const [playing, setPlaying] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const checkpoint = useRef<{ type: "all"; index: number } | { type: "learning"; index: number; plan: LearnStep[]; mode: typeof learnMode } | null>(null);
   const ttsRate = useSettings((s) => s.ttsRate);
   const gap = useSettings((s) => s.ttsGapMs);
   const readKorean = useSettings((s) => s.readKorean);
@@ -75,9 +77,18 @@ export default function HskThemeList() {
   const [playIndex, setPlayIndex] = useState<number | null>(null);
 
   useEffect(() => () => { abortRef.current?.abort(); cancelSpeak(); }, []);
+  useEffect(() => onPlaybackExit(() => {
+    if (!abortRef.current) return;
+    abortRef.current.abort();
+    abortRef.current = null;
+    cancelSpeak();
+    setPlaying(false);
+    setLearn(null);
+  }), []);
 
   // 테마가 바뀌면 재생 중단
   useEffect(() => {
+    checkpoint.current = null;
     abortRef.current?.abort();
     cancelSpeak();
     setPlaying(false);
@@ -110,7 +121,9 @@ export default function HskThemeList() {
   }, [group, filter]);
 
   function stopAll() {
+    checkpoint.current = null;
     abortRef.current?.abort();
+    abortRef.current = null;
     cancelSpeak();
     setPlaying(false);
     setPlayIndex(null);
@@ -119,11 +132,12 @@ export default function HskThemeList() {
 
   /** 5회 학습 듣기 — 회차마다 표시를 바꿔 가며 전체 단어를 중국어로 재생. */
   async function playLearning() {
-    if (!group) return;
+    if (document.hidden || !group) return;
     if (learn) {
       stopAll();
       return;
     }
+    const saved = checkpoint.current;
     stopAll();
     unlock();
     setFilter("");
@@ -144,7 +158,8 @@ export default function HskThemeList() {
       });
     const list = group.entries;
     const unknownMap = useReview.getState().unknownIds;
-    const plan = buildPlan(learnMode, {
+    const previous = saved?.type === "learning" && saved.mode === learnMode ? saved : null;
+    const plan = previous?.plan ?? buildPlan(learnMode, {
       count: list.length,
       unknown: list.map((e) => Boolean(unknownMap[e.id])),
       chunkSize,
@@ -152,8 +167,10 @@ export default function HskThemeList() {
       slowStart,
     });
     try {
-      for (const st of plan) {
+      for (let index = previous?.index ?? 0; index < plan.length; index++) {
         if (ac.signal.aborted) return;
+        checkpoint.current = { type: "learning", index, plan, mode: learnMode };
+        const st = plan[index];
         setLearn(st);
         setRevealed(false);
         if (st.leadMs) {
@@ -175,7 +192,11 @@ export default function HskThemeList() {
         if (groupId) markDone(groupId);
       }
     } finally {
-      if (abortRef.current === ac) setLearn(null);
+      if (abortRef.current === ac) {
+        abortRef.current = null;
+        checkpoint.current = null;
+        setLearn(null);
+      }
     }
   }
 
@@ -195,7 +216,7 @@ export default function HskThemeList() {
   }, [learn?.index, playIndex, group]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function playAll() {
-    if (!group) return;
+    if (document.hidden || !group) return;
     if (playing || learn) {
       stopAll();
       return;
@@ -205,20 +226,27 @@ export default function HskThemeList() {
     const ac = new AbortController();
     abortRef.current = ac;
     setPlaying(true);
+    const offset = checkpoint.current?.type === "all" ? checkpoint.current.index : 0;
+    checkpoint.current = null;
     setFilter("");
     // 단어(중국어) 재생 후 한국어 뜻까지 읽어 주어 듣기만으로 의미 학습 가능.
     await speakSequenceWithKorean(
-      group.entries.map((e) => ({ zh: e.word || e.pinyin, ko: e.meaning })),
+      group.entries.slice(offset).map((e) => ({ zh: e.word || e.pinyin, ko: e.meaning })),
       {
         rate: ttsRate,
         koRate: koreanRate,
         korean: readKorean,
         gapMs: gap,
         signal: ac.signal,
-        onItem: (i) => setPlayIndex(i),
+        onItem: (i) => {
+          checkpoint.current = { type: "all", index: offset + i };
+          setPlayIndex(offset + i);
+        },
       },
     );
     if (abortRef.current === ac) {
+      abortRef.current = null;
+      checkpoint.current = null;
       setPlaying(false);
       setPlayIndex(null);
     }

@@ -1,3 +1,4 @@
+import { onPlaybackExit } from "@/lib/playbackLifecycle";
 import {
   useCallback,
   useEffect,
@@ -181,7 +182,7 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
       ? mixedHanziFirst(curId, cursor)
       : direction === "hanzi-first";
   useEffect(() => {
-    if (!autoplay || !curEntry) return;
+    if (document.hidden || !autoplay || !curEntry) return;
     if (hanziFirst) {
       // 한자→뜻: 카드 등장 시 재생, "답 보기" 때 재재생은 설정에 따름
       if (revealed && !revealSpeak) return;
@@ -197,10 +198,12 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
         signal: ac.signal,
       }).catch(() => {});
     }, 250);
-    return () => {
+    const stop = () => {
       window.clearTimeout(t);
       ac.abort();
     };
+    const release = onPlaybackExit(stop);
+    return () => { release(); stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoplay, cursor, curId, hanziFirst, revealed, revealSpeak]);
 
