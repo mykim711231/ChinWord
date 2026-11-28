@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Camera, Check, Copy, QrCode, X } from "lucide-react";
+import { openInChromeUrl } from "@/lib/inapp";
 
 /** "QR 코드" 버튼 → 모달에 앱 주소 QR + 주소 복사. */
 export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" }) {
-  const url = `${window.location.origin}${import.meta.env.BASE_URL}`;
+  const url = `${window.location.origin}${import.meta.env.BASE_URL}#/`;
   const [open, setOpen] = useState(false);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
@@ -131,6 +132,15 @@ export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" 
                 </button>
               </div>
             </div>
+            <a
+              href={openInChromeUrl(url)}
+              className="mt-4 block w-full rounded-full border border-primary text-primary text-sm font-semibold py-2.5 text-center"
+            >
+              Chrome에서 열기
+            </a>
+            <p className="mt-2 text-xs text-muted text-center">
+              QR 스캔은 기본 브라우저로 열립니다. Chrome에서 설치하려면 위 버튼을 사용하세요.
+            </p>
             <button
               type="button"
               onClick={() => setOpen(false)}

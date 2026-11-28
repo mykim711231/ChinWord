@@ -54,6 +54,8 @@ import {
 } from "@/lib/ttsBulkDownload";
 import type { TtsTierState } from "@/state/settings";
 import { cleanVoices, watchVoices } from "@/lib/voiceList";
+import { openInChromeUrl } from "@/lib/inapp";
+import VoiceHelp from "@/components/VoiceHelp";
 import { isIOS } from "@/lib/inapp";
 
 function Row({
@@ -342,6 +344,7 @@ export default function Settings() {
         </Row>
 
         <VoiceSelector />
+        <VoiceHelp />
         <SectionHeader title="플래시카드" />
         <Row
           label="플래시카드 문제 방향(기본)"
@@ -454,6 +457,8 @@ export default function Settings() {
           </button>
         </Row>
 
+        <SectionHeader title="Chrome에서 다시 설치" />
+        <a href={openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}#/`)} className="card block text-center text-sm font-semibold text-primary">Chrome에서 열고 다시 설치</a>
         <SectionHeader title="정보" />
         <Link to="/about" className="card flex items-center justify-between" aria-label="정보 페이지">
           <div>
