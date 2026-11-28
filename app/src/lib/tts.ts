@@ -22,6 +22,7 @@
  *  - zh 음성이 없으면 `u.lang = "zh-CN"` 만 힌트로 두고 OS 라우팅에 위임.
  */
 import ttsManifest from "@/data/zh-tts-manifest.json";
+import { cleanVoices } from "./voiceList";
 
 export const ZH_LANGS = ["zh-CN", "zh-Hans-CN", "zh", "cmn-Hans-CN"];
 
@@ -48,6 +49,9 @@ let unlocked = false;
 export type VoiceMode = "device" | "recorded";
 
 let voiceModeProvider: (() => VoiceMode | null) | null = null;
+let voiceUriProvider: (() => string | null) | null = null;
+export function setVoiceUriProvider(fn: (() => string | null) | null): void { voiceUriProvider = fn; }
+function preferredVoiceUri(): string | null { try { return voiceUriProvider?.() ?? null; } catch { return null; } }
 
 export function setVoiceModeProvider(
   fn: (() => VoiceMode | null) | null,
@@ -115,8 +119,9 @@ export function getVoices(): SpeechSynthesisVoice[] {
   return window.speechSynthesis.getVoices();
 }
 
-export function pickMandarinVoice(): SpeechSynthesisVoice | null {
-  const voices = getVoices();
+export function pickMandarinVoice(preferredURI?: string | null): SpeechSynthesisVoice | null {
+  const voices = cleanVoices(getVoices(), "zh-CN");
+  if (preferredURI) { const picked = voices.find((v) => v.voiceURI === preferredURI); if (picked) return picked; }
   if (voices.length === 0) return null;
   // Exact lang priority — zh-CN first, then close variants
   for (const lang of ZH_LANGS) {
@@ -160,8 +165,9 @@ export function awaitVoices(timeoutMs = 1500): Promise<SpeechSynthesisVoice[]> {
 }
 
 function ensureVoice(): SpeechSynthesisVoice | null {
-  if (cachedZhVoice) return cachedZhVoice;
-  cachedZhVoice = pickMandarinVoice();
+  const preferred = preferredVoiceUri();
+  if (cachedZhVoice && (!preferred || cachedZhVoice.voiceURI === preferred)) return cachedZhVoice;
+  cachedZhVoice = pickMandarinVoice(preferred);
   return cachedZhVoice;
 }
 
@@ -186,11 +192,15 @@ export function listVoices(): {
   name: string;
   lang: string;
   default: boolean;
+  voiceURI: string;
+  localService: boolean;
 }[] {
   return getVoices().map((v) => ({
     name: v.name,
     lang: v.lang,
     default: v.default,
+    voiceURI: v.voiceURI,
+    localService: v.localService !== false,
   }));
 }
 
@@ -403,7 +413,7 @@ function speakSynth(
         finish();
         return;
       }
-      const retry = pickMandarinVoice();
+      const retry = pickMandarinVoice(preferredVoiceUri());
       if (retry) {
         cachedZhVoice = retry;
         u.voice = retry;

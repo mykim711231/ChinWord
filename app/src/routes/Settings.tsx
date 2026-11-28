@@ -53,6 +53,8 @@ import {
   type TtsTierMeta,
 } from "@/lib/ttsBulkDownload";
 import type { TtsTierState } from "@/state/settings";
+import { cleanVoices } from "@/lib/voiceList";
+import { isIOS } from "@/lib/inapp";
 
 function Row({
   label,
@@ -126,6 +128,48 @@ function SegmentedButtons<T extends string>({
   );
 }
 
+function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <div className="mt-5 mb-1 border-b border-divider pb-2">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {subtitle ? <p className="text-xs text-muted mt-0.5">{subtitle}</p> : null}
+    </div>
+  );
+}
+
+function VoiceSelector() {
+  const s = useSettings();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const update = () => setVoices(cleanVoices(window.speechSynthesis.getVoices(), "zh-CN"));
+    update();
+    window.speechSynthesis.addEventListener("voiceschanged", update);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", update);
+  }, []);
+  return (
+    <Row
+      label="중국어 음성 선택"
+      hint={voices.length ? `기기·온라인 음성 중 선택${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "중국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
+    >
+      <select
+        aria-label="중국어 음성 선택"
+        value={s.ttsVoiceUri ?? ""}
+        disabled={s.voiceMode !== "device"}
+        onChange={(event) => s.setTtsVoiceUri(event.target.value || null)}
+        className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm disabled:opacity-40"
+      >
+        <option value="">자동</option>
+        {voices.map((voice) => (
+          <option key={voice.voiceURI} value={voice.voiceURI}>
+            {voice.name} · {voice.lang} · {voice.localService !== false ? "기기" : "온라인"}
+          </option>
+        ))}
+      </select>
+    </Row>
+  );
+}
+
 export default function Settings() {
   const s = useSettings();
   const fcAutoplay = useFlashcards((f) => f.autoplay);
@@ -153,6 +197,7 @@ export default function Settings() {
     <PageShell>
       <TopBar title="설정" />
       <div className="space-y-3 mt-2">
+        <SectionHeader title="화면" />
         <Row label="글자 크기">
           <SegmentedButtons<FontScale>
             value={s.fontScale}
@@ -257,6 +302,22 @@ export default function Settings() {
           />
         </Row>
 
+        <SectionHeader title="음성 재생 방식" />
+        <Row
+          label="재생 방식"
+          hint="녹음 음성은 음질이 일정하고 오프라인에 강해요. 기기 음성은 데이터·용량을 아낍니다."
+        >
+          <SegmentedButtons<VoiceMode>
+            value={s.voiceMode}
+            options={[
+              { value: "recorded", label: "녹음 음성" },
+              { value: "device", label: "기기 음성" },
+            ]}
+            onChange={(v) => s.setVoiceMode(v)}
+          />
+        </Row>
+
+        <SectionHeader title="음성 (TTS)" />
         <Row label="TTS 속도" hint={`${s.ttsRate.toFixed(2)}×`}>
           <input
             type="range"
@@ -281,20 +342,8 @@ export default function Settings() {
           />
         </Row>
 
-        <Row
-          label="재생 방식"
-          hint="녹음 음성은 음질이 일정하고 오프라인에 강해요. 기기 음성은 데이터·용량을 아낍니다."
-        >
-          <SegmentedButtons<VoiceMode>
-            value={s.voiceMode}
-            options={[
-              { value: "recorded", label: "녹음 음성" },
-              { value: "device", label: "기기 음성" },
-            ]}
-            onChange={(v) => s.setVoiceMode(v)}
-          />
-        </Row>
-
+        <VoiceSelector />
+        <SectionHeader title="플래시카드" />
         <Row
           label="플래시카드 문제 방향(기본)"
           hint="한자→뜻: 한자 보고 뜻 맞히기 · 뜻→한자: 뜻 보고 한자 떠올리기 · 혼합: 둘을 섞어서 출제."
@@ -324,6 +373,7 @@ export default function Settings() {
           />
         </Row>
 
+        <SectionHeader title="학습" />
         <Row
           label="학습 듣기 방식(기본)"
           hint="맞춤: 묶음·따라 말하기·회상 · 전체 5바퀴: 간격을 두어 반복 · 단어별 5회: 한 단어를 연달아 5회."
@@ -388,12 +438,15 @@ export default function Settings() {
           />
         </Row>
 
+        <SectionHeader title="오프라인 저장" />
         {s.voiceMode === "recorded" ? <TtsBulkCard onToast={setToast} /> : null}
 
         <VoiceDiagnostic rate={s.ttsRate} voiceMode={s.voiceMode} />
 
+        <SectionHeader title="저장 공간" />
         <StoragePanel onToast={setToast} />
 
+        <SectionHeader title="학습 기록 백업" />
         <BackupPanel onToast={setToast} />
 
         <Row label="전체 초기화" hint="설정 + 즐겨찾기 + SRS 카드 + 캐시 모두 삭제">
@@ -402,6 +455,7 @@ export default function Settings() {
           </button>
         </Row>
 
+        <SectionHeader title="정보" />
         <Link to="/about" className="card flex items-center justify-between" aria-label="정보 페이지">
           <div>
             <div className="font-medium">정보</div>

@@ -18,3 +18,5 @@ export function isInAppBrowser(): InAppInfo {
   if (/Instagram/i.test(ua)) return { kind: "instagram", label: "Instagram" };
   return { kind: null, label: null };
 }
+
+export const isIOS = () => typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent);

@@ -68,6 +68,7 @@ type State = {
   themeMode: ThemeMode;
   displayMode: DisplayMode;
   ttsRate: number;          // 0.5 ~ 1.5
+  ttsVoiceUri: string | null;
   ttsGapMs: number;         // 500 ~ 3000
   voiceMode: VoiceMode;     // 'recorded'(기본) | 'device'
   /** 플래시카드 "답 보기" 시 음성 재생(한자→뜻 방향). */
@@ -90,6 +91,7 @@ type Actions = {
   setThemeMode: (v: ThemeMode) => void;
   setDisplayMode: (v: DisplayMode) => void;
   setTtsRate: (v: number) => void;
+  setTtsVoiceUri: (v: string | null) => void;
   setTtsGapMs: (v: number) => void;
   setVoiceMode: (v: VoiceMode) => void;
   setRevealSpeak: (v: boolean) => void;
@@ -106,9 +108,10 @@ export const useSettings = create<State & Actions>()(
   persist(
     (set, get) => ({
       fontScale: "md",
-      themeMode: "sepia",
+      themeMode: "light",
       displayMode: "all",
       ttsRate: 0.9,
+      ttsVoiceUri: null,
       ttsGapMs: 1000,
       voiceMode: "recorded",
       revealSpeak: true,
@@ -123,6 +126,7 @@ export const useSettings = create<State & Actions>()(
       setThemeMode: (v) => set({ themeMode: v }),
       setDisplayMode: (v) => set({ displayMode: v }),
       setTtsRate: (v) => set({ ttsRate: v }),
+      setTtsVoiceUri: (v) => set({ ttsVoiceUri: v }),
       setTtsGapMs: (v) => set({ ttsGapMs: v }),
       setRevealSpeak: (v) => set({ revealSpeak: v }),
       setLearnMode: (v) => set({ learnMode: v }),
@@ -188,8 +192,9 @@ export const useSettings = create<State & Actions>()(
 // tts 모듈에 현재 재생 방식 공급 — 호출자가 opts.voiceMode 를 빠뜨려도
 // speak()/speakAsync()/speakSequence* 가 사용자 설정을 강제 적용한다.
 // 동적 import: 부팅 차단 번들에 tts 청크를 넣지 않으면서, 첫 발화 전에 등록.
-void import("@/lib/tts").then(({ setVoiceModeProvider }) => {
+void import("@/lib/tts").then(({ setVoiceModeProvider, setVoiceUriProvider }) => {
   setVoiceModeProvider(() => useSettings.getState().voiceMode);
+setVoiceUriProvider(() => useSettings.getState().ttsVoiceUri);
 });
 
 /** Apply CSS variables / dark class / font-size class based on settings. */
