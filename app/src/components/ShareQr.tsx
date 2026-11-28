@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Camera, Check, Copy, QrCode, X } from "lucide-react";
-import { openInChromeUrl, chromeQrUrl } from "@/lib/inapp";
+import { openInChromeUrl } from "@/lib/inapp";
 
 /** "QR 코드" 버튼 → 모달에 앱 주소 QR + 주소 복사. */
 export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" }) {
@@ -12,7 +12,7 @@ export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" 
 
   useEffect(() => {
     if (!open) return;
-    QRCode.toDataURL(chromeQrUrl(url), { width: 480, margin: 1 })
+    QRCode.toDataURL(openInChromeUrl(url), { width: 480, margin: 1 })
       .then(setQr)
       .catch(() => setQr(""));
   }, [open, url]);
@@ -86,7 +86,7 @@ export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" 
               </button>
             </div>
             <p className="text-sm font-bold text-fg">
-              휴대폰 카메라로 아래 그림을 비추면 설치 화면이 열려요. Android에서는 Chrome으로 열리고, iPhone은 기본 브라우저로 열려요.
+              휴대폰 카메라로 아래 그림을 비추면 설치 화면이 열려요. Android는 Chrome으로 열립니다. iPhone은 아래 주소를 복사해 Safari에서 열어 주세요.
             </p>
             <div className="mt-4 mx-auto w-fit rounded-xl border border-divider bg-white p-4">
               {qr ? (

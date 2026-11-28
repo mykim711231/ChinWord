@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import AppleLogo from "@/components/AppleLogo";
 import AndroidLogo from "@/components/AndroidLogo";
+import { openInChromeUrl } from "@/lib/inapp";
 import { useSettings } from "@/state/settings";
 
 type BeforeInstallEvent = Event & {
@@ -158,8 +159,8 @@ export function InstallPrompt() {
       setMacModal(true);
       return;
     }
-    if (samsungAvailable && !promptAvailable) {
-      setSamsungModal(true);
+    if (samsungAvailable) {
+      window.location.href = openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}`);
       return;
     }
     void handlePromptInstall();
