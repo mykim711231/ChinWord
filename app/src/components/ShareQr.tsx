@@ -12,7 +12,7 @@ export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" 
 
   useEffect(() => {
     if (!open) return;
-    QRCode.toDataURL(openInChromeUrl(url), { width: 480, margin: 1 })
+    QRCode.toDataURL(url, { width: 480, margin: 1 })
       .then(setQr)
       .catch(() => setQr(""));
   }, [open, url]);
@@ -86,7 +86,7 @@ export function ShareQr({ variant = "default" }: { variant?: "default" | "hero" 
               </button>
             </div>
             <p className="text-sm font-bold text-fg">
-              휴대폰 카메라로 아래 그림을 비추면 설치 화면이 열려요. Android는 Chrome으로 열립니다. iPhone은 아래 주소를 복사해 Safari에서 열어 주세요.
+              휴대폰 카메라로 아래 그림을 비추면 설치 화면이 열려요. QR은 휴대폰 기본 브라우저로 열립니다. 설치 화면에서 Chrome에서 설치를 눌러 주세요.
             </p>
             <div className="mt-4 mx-auto w-fit rounded-xl border border-divider bg-white p-4">
               {qr ? (
