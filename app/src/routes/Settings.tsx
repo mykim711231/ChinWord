@@ -458,7 +458,7 @@ export default function Settings() {
         </Row>
 
         <SectionHeader title="Chrome에서 다시 설치" />
-        <a href={openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}#/`)} className="card block text-center text-sm font-semibold text-primary">Chrome에서 열고 다시 설치</a>
+        <a href={openInChromeUrl(`${window.location.origin}${import.meta.env.BASE_URL}`)} className="card block text-center text-sm font-semibold text-primary">Chrome에서 열고 다시 설치</a>
         <SectionHeader title="정보" />
         <Link to="/about" className="card flex items-center justify-between" aria-label="정보 페이지">
           <div>

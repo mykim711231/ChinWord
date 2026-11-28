@@ -6,6 +6,9 @@ import { applySettingsToDom } from "./state/settings";
 import { useUpdateStore } from "./state/useUpdateStore";
 import { requestPersistentStorage } from "./lib/storage";
 import "./styles/index.css";
+import { maybeOpenInChrome } from "./lib/inapp";
+
+maybeOpenInChrome();
 
 // 첫 페인트 이전에 테마/폰트 클래스 적용 — flash of incorrect theme 회피.
 try {
