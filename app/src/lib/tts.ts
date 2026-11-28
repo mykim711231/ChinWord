@@ -675,3 +675,11 @@ export async function speakSequenceWithKorean(
     if (opts.signal?.aborted) return;
   }
 }
+
+if (typeof document !== 'undefined') {
+  const stopOnHide = () => {
+    if (document.visibilityState === 'hidden') cancelSpeak();
+  };
+  document.addEventListener('visibilitychange', stopOnHide);
+  window.addEventListener('pagehide', cancelSpeak);
+}
