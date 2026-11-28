@@ -54,6 +54,8 @@ export default function HskThemeList() {
   const abortRef = useRef<AbortController | null>(null);
   const ttsRate = useSettings((s) => s.ttsRate);
   const gap = useSettings((s) => s.ttsGapMs);
+  const readKorean = useSettings((s) => s.readKorean);
+  const koreanRate = useSettings((s) => s.koreanRate);
 
   // 5회 학습 듣기 상태 (index: 현재 단어, pass: 현재 회차)
   const [learn, setLearn] = useState<LearnStep | null>(null);
@@ -209,6 +211,8 @@ export default function HskThemeList() {
       group.entries.map((e) => ({ zh: e.word || e.pinyin, ko: e.meaning })),
       {
         rate: ttsRate,
+        koRate: koreanRate,
+        korean: readKorean,
         gapMs: gap,
         signal: ac.signal,
         onItem: (i) => setPlayIndex(i),

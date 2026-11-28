@@ -62,6 +62,8 @@ export default function StrokesPlay(): JSX.Element {
     setDisplay, setIntervalSec, setStrokeRepeats, setLoop, setShuffle,
   } = useListen();
   const ttsRate = useSettings((s) => s.ttsRate);
+  const readKorean = useSettings((s) => s.readKorean);
+  const koreanRate = useSettings((s) => s.koreanRate);
 
   const scopeQueue = useMemo(
     () => buildListenQueue({ scope, area }).filter((e) => hasHanzi(e.word)),
@@ -96,6 +98,10 @@ export default function StrokesPlay(): JSX.Element {
   strokeRepeatsRef.current = strokeRepeats;
   const rateRef = useRef(ttsRate);
   rateRef.current = ttsRate;
+  const readKoreanRef = useRef(readKorean);
+  readKoreanRef.current = readKorean;
+  const koreanRateRef = useRef(koreanRate);
+  koreanRateRef.current = koreanRate;
   const loopRef = useRef(loop);
   loopRef.current = loop;
   const shuffleRef = useRef(shuffle);
@@ -359,10 +365,10 @@ export default function StrokesPlay(): JSX.Element {
       }
 
       // 한국어 뜻 읽기 (korean 표시 활성 시)
-      if (displayRef.current.korean && current?.meaning) {
+      if (readKoreanRef.current && displayRef.current.korean && current?.meaning) {
         await wait(300, ac);
         if (ac.signal.aborted) return;
-        await speakKoreanAsync(current.meaning, { rate: 1.0, signal: ac.signal }).catch(() => {});
+        await speakKoreanAsync(current.meaning, { rate: koreanRateRef.current, signal: ac.signal }).catch(() => {});
         if (ac.signal.aborted) return;
       }
 

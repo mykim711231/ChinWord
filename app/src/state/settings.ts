@@ -70,6 +70,9 @@ type State = {
   ttsRate: number;          // 0.5 ~ 1.5
   ttsVolume: number;        // 0 ~ 1
   ttsVoiceUri: string | null;
+  readKorean: boolean;      // 이어듣기·필순·단어장에서 한국어 뜻 읽기
+  koreanRate: number;       // 0.5 ~ 1.5
+  koreanVoiceUri: string | null;
   ttsGapMs: number;         // 500 ~ 3000
   voiceMode: VoiceMode;     // 'recorded'(기본) | 'device'
   /** 플래시카드 "답 보기" 시 음성 재생(한자→뜻 방향). */
@@ -95,6 +98,9 @@ type Actions = {
   setDisplayMode: (v: DisplayMode) => void;
   setTtsRate: (v: number) => void;
   setTtsVolume: (v: number) => void;
+  setReadKorean: (v: boolean) => void;
+  setKoreanRate: (v: number) => void;
+  setKoreanVoiceUri: (v: string | null) => void;
   setTtsVoiceUri: (v: string | null) => void;
   setTtsGapMs: (v: number) => void;
   setVoiceMode: (v: VoiceMode) => void;
@@ -119,6 +125,9 @@ export const useSettings = create<State & Actions>()(
       ttsRate: 0.9,
       ttsVolume: 1,
       ttsVoiceUri: null,
+      readKorean: true,
+      koreanRate: 1,
+      koreanVoiceUri: null,
       ttsGapMs: 1000,
       voiceMode: "recorded",
       revealSpeak: true,
@@ -136,6 +145,9 @@ export const useSettings = create<State & Actions>()(
       setDisplayMode: (v) => set({ displayMode: v }),
       setTtsRate: (v) => set({ ttsRate: v }),
       setTtsVolume: (v) => set({ ttsVolume: Math.max(0, Math.min(1, v)) }),
+      setReadKorean: (v) => set({ readKorean: v }),
+      setKoreanRate: (v) => set({ koreanRate: Math.max(0.5, Math.min(1.5, v)) }),
+      setKoreanVoiceUri: (v) => set({ koreanVoiceUri: v }),
       setTtsVoiceUri: (v) => set({ ttsVoiceUri: v }),
       setTtsGapMs: (v) => set({ ttsGapMs: v }),
       setRevealSpeak: (v) => set({ revealSpeak: v }),
@@ -166,7 +178,7 @@ export const useSettings = create<State & Actions>()(
     {
       name: "chinword/settings",
       storage: createIdbStorage(),
-      version: 3,
+      version: 4,
       // version 변경 시 migrate 가 없으면 Zustand persist 는 stored state 를 통째로
       // 폐기하고 초기값으로 대체한다 → 사용자가 맞춰놓은 폰트/테마/표시모드/ttsRate
       // 가 앱 업데이트마다 무음 초기화됨. srsStore·flashcards 와 동일한 항등 패턴.
@@ -181,6 +193,9 @@ export const useSettings = create<State & Actions>()(
         if (typeof s.keepAwake !== 'boolean') s.keepAwake = true;
         if (typeof s.ttsVolume !== 'number') s.ttsVolume = 1;
         if (typeof s.wifiOnly !== 'boolean') s.wifiOnly = false;
+        if (typeof s.readKorean !== 'boolean') s.readKorean = true;
+        if (typeof s.koreanRate !== 'number') s.koreanRate = 1;
+        if (typeof s.koreanVoiceUri !== 'string' && s.koreanVoiceUri !== null) s.koreanVoiceUri = null;
         return s as State & Actions;
       },
       // 다운로드 중 앱이 종료됐다면 'downloading' 이 남아 영원히 "받는 중"으로
@@ -207,10 +222,11 @@ export const useSettings = create<State & Actions>()(
 // tts 모듈에 현재 재생 방식 공급 — 호출자가 opts.voiceMode 를 빠뜨려도
 // speak()/speakAsync()/speakSequence* 가 사용자 설정을 강제 적용한다.
 // 동적 import: 부팅 차단 번들에 tts 청크를 넣지 않으면서, 첫 발화 전에 등록.
-void import("@/lib/tts").then(({ setVoiceModeProvider, setVoiceUriProvider, setVolumeProvider }) => {
+void import("@/lib/tts").then(({ setVoiceModeProvider, setVoiceUriProvider, setVolumeProvider, setKoreanVoiceUriProvider }) => {
   setVoiceModeProvider(() => useSettings.getState().voiceMode);
   setVoiceUriProvider(() => useSettings.getState().ttsVoiceUri);
   setVolumeProvider(() => useSettings.getState().ttsVolume);
+  setKoreanVoiceUriProvider(() => useSettings.getState().koreanVoiceUri);
 });
 
 /** Apply CSS variables / dark class / font-size class based on settings. */

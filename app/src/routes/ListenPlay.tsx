@@ -42,6 +42,8 @@ export default function ListenPlay(): JSX.Element {
     setDisplay, setIntervalSec, setRepeats, setLoop, setShuffle,
   } = useListen();
   const ttsRate = useSettings((s) => s.ttsRate);
+  const readKorean = useSettings((s) => s.readKorean);
+  const koreanRate = useSettings((s) => s.koreanRate);
 
   const scopeQueue = useMemo(
     () => buildListenQueue({ scope, area }),
@@ -72,6 +74,10 @@ export default function ListenPlay(): JSX.Element {
   repeatsRef.current = repeats;
   const rateRef = useRef(ttsRate);
   rateRef.current = ttsRate;
+  const readKoreanRef = useRef(readKorean);
+  readKoreanRef.current = readKorean;
+  const koreanRateRef = useRef(koreanRate);
+  koreanRateRef.current = koreanRate;
   const loopRef = useRef(loop);
   loopRef.current = loop;
   const shuffleRef = useRef(shuffle);
@@ -138,11 +144,11 @@ export default function ListenPlay(): JSX.Element {
       } catch { /* ignore */ }
       if (ac.signal.aborted) return;
 
-      if (displayRef.current.korean && entry.meaning) {
+      if (readKoreanRef.current && displayRef.current.korean && entry.meaning) {
         await wait(300, ac);
         if (ac.signal.aborted) return;
         try {
-          await speakKoreanAsync(entry.meaning, { rate: 1.0, signal: ac.signal });
+          await speakKoreanAsync(entry.meaning, { rate: koreanRateRef.current, signal: ac.signal });
         } catch { /* ignore */ }
         if (ac.signal.aborted) return;
       }

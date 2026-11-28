@@ -51,10 +51,13 @@ export type VoiceMode = "device" | "recorded";
 let voiceModeProvider: (() => VoiceMode | null) | null = null;
 let voiceUriProvider: (() => string | null) | null = null;
 let volumeProvider: (() => number | null) | null = null;
+let koreanVoiceUriProvider: (() => string | null) | null = null;
 export function setVoiceUriProvider(fn: (() => string | null) | null): void { voiceUriProvider = fn; }
 export function setVolumeProvider(fn: (() => number | null) | null): void { volumeProvider = fn; }
+export function setKoreanVoiceUriProvider(fn: (() => string | null) | null): void { koreanVoiceUriProvider = fn; }
 function preferredVoiceUri(): string | null { try { return voiceUriProvider?.() ?? null; } catch { return null; } }
 function preferredVolume(): number { try { const v = volumeProvider?.(); return typeof v === 'number' ? Math.max(0, Math.min(1, v)) : 1; } catch { return 1; } }
+function preferredKoreanVoiceUri(): string | null { try { return koreanVoiceUriProvider?.() ?? null; } catch { return null; } }
 
 export function setVoiceModeProvider(
   fn: (() => VoiceMode | null) | null,
@@ -581,7 +584,10 @@ export function speakKoreanAsync(
     u.lang = "ko-KR";
     // 한국어 음성 선택 — ko-KR, ko 등
     const voices = getVoices();
-    const koVoice = voices.find((v) => /^ko(-|_)?/i.test(v.lang));
+    const wanted = preferredKoreanVoiceUri();
+    const koVoice =
+      (wanted ? voices.find((v) => v.voiceURI === wanted) : undefined) ??
+      voices.find((v) => /^ko(-|_)?/i.test(v.lang));
     if (koVoice) {
       u.voice = koVoice;
       u.lang = koVoice.lang;

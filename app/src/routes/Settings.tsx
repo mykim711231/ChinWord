@@ -34,6 +34,8 @@ import {
   isTtsAvailable,
   listVoices,
   speak,
+  speakKoreanAsync,
+  unlock,
 } from "@/lib/tts";
 import {
   clearAllCaches,
@@ -162,6 +164,37 @@ function VoiceSelector() {
         disabled={s.voiceMode !== "device"}
         onChange={(event) => s.setTtsVoiceUri(event.target.value || null)}
         className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm disabled:opacity-40"
+      >
+        <option value="">자동</option>
+        {voices.map((voice) => (
+          <option key={voice.voiceURI} value={voice.voiceURI}>
+            {voice.name} · {voice.lang}{voice.localService === false ? " · 온라인" : ""}
+          </option>
+        ))}
+      </select>
+    </Row>
+  );
+}
+
+function KoreanVoiceSelector() {
+  const s = useSettings();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const update = () => setVoices(cleanVoices(window.speechSynthesis.getVoices(), "ko-KR"));
+    const stopVoices = watchVoices(update);
+    return () => stopVoices();
+  }, []);
+  return (
+    <Row
+      label="한국어 음성 선택"
+      hint={voices.length ? `기기·온라인 음성 중 선택${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "한국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
+    >
+      <select
+        aria-label="한국어 음성 선택"
+        value={s.koreanVoiceUri ?? ""}
+        onChange={(event) => s.setKoreanVoiceUri(event.target.value || null)}
+        className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm"
       >
         <option value="">자동</option>
         {voices.map((voice) => (
@@ -485,6 +518,42 @@ export default function Settings() {
         <VoiceHelp />
 
         <VoiceDiagnostic rate={s.ttsRate} voiceMode={s.voiceMode} />
+
+        <SectionHeader title="한국어 뜻 읽기" />
+        <Row label="이어듣기·필순·단어장에서 한국어 뜻 읽기" hint="중국어를 읽은 뒤 한국어 뜻을 이어서 읽어요.">
+          <SegmentedButtons<"on" | "off">
+            value={s.readKorean ? "on" : "off"}
+            options={[
+              { value: "on", label: "켜짐" },
+              { value: "off", label: "꺼짐" },
+            ]}
+            onChange={(v) => s.setReadKorean(v === "on")}
+          />
+        </Row>
+        <Row label="한국어 속도" hint={`${s.koreanRate.toFixed(2)}×`}>
+          <input
+            type="range"
+            min={0.5}
+            max={1.5}
+            step={0.05}
+            value={s.koreanRate}
+            onChange={(e) => s.setKoreanRate(Number(e.target.value))}
+            className="w-40"
+          />
+        </Row>
+        <KoreanVoiceSelector />
+        <Row label="한국어 음성 미리 듣기">
+          <button
+            type="button"
+            className="btn-ghost text-sm border border-divider"
+            onClick={() => {
+              unlock();
+              void speakKoreanAsync("안녕하세요", { rate: s.koreanRate });
+            }}
+          >
+            재생
+          </button>
+        </Row>
 
         <SectionHeader title="앱 업데이트" subtitle="기존에 설치한 앱에서 계속 사용해요." />
         <Row label="업데이트 확인" hint="새 버전이 있으면 다음 실행 때 자동 적용돼요.">
