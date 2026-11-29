@@ -38,13 +38,13 @@ let unlocked = false;
 
 // ────────────────────────────────────────────────────────────────────────────
 // 재생 방식(VoiceMode)
-//   - 'recorded' : 사전녹음 mp3 우선, miss/실패 시 Web Speech 폴백 (현행 기본).
+//   - 'recorded' : 사전녹음 mp3 우선, miss/실패 시 Web Speech 폴백.
 //   - 'device'   : 기기 음성(Web Speech)만 사용 — mp3 매니페스트 lookup 우회.
 //                  데이터·저장 공간을 아끼거나 기기 음성팩 음색을 선호할 때.
 //
 // settings 스토어가 setVoiceModeProvider() 로 현재 사용자 설정을 늦은 바인딩한다.
 // 호출자가 opts.voiceMode 를 넘기지 않아도 speak()/speakAsync() 가 provider 값으로
-// 정책을 강제한다. provider 미등록/null 이면 'recorded' 로 동작(안전 경로).
+// 정책을 강제한다. provider 미등록/null 이면 기기 음성으로 동작한다.
 // ────────────────────────────────────────────────────────────────────────────
 export type VoiceMode = "device" | "recorded";
 
@@ -69,7 +69,7 @@ function resolveVoiceMode(explicit: VoiceMode | undefined): VoiceMode {
   if (explicit === "device" || explicit === "recorded") return explicit;
   const v = voiceModeProvider?.();
   if (v === "device" || v === "recorded") return v;
-  return "recorded";
+  return "device";
 }
 
 /**
@@ -333,7 +333,7 @@ function configureUtterance(
   } else {
     u.lang = opts.lang || "zh-CN";
   }
-  u.rate = opts.rate ?? 0.9;
+  u.rate = opts.rate ?? 1;
   u.volume = preferredVolume();
 }
 
@@ -453,7 +453,7 @@ export function speak(
   if (url) {
     playPrerecorded(
       url,
-      opts.rate ?? 0.9,
+      opts.rate ?? 1,
       epoch,
       () => {
         /* onEnd: nothing to do for fire-and-forget speak */
@@ -505,7 +505,7 @@ export function speakAsync(
     if (url) {
       playPrerecorded(
         url,
-        opts.rate ?? 0.9,
+        opts.rate ?? 1,
         epoch,
         finish,
         () => speakSynth(text, opts, epoch, finish),

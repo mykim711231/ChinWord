@@ -74,7 +74,7 @@ type State = {
   koreanRate: number;       // 0.5 ~ 1.5
   koreanVoiceUri: string | null;
   ttsGapMs: number;         // 500 ~ 3000
-  voiceMode: VoiceMode;     // 'recorded'(기본) | 'device'
+  voiceMode: VoiceMode;
   /** 플래시카드 "답 보기" 시 음성 재생(한자→뜻 방향). */
   revealSpeak: boolean;
   /** 5회 학습 듣기 방식 — round: 전체 5바퀴 / word: 단어별 5회. */
@@ -122,14 +122,14 @@ export const useSettings = create<State & Actions>()(
       fontScale: "md",
       themeMode: "light",
       displayMode: "all",
-      ttsRate: 0.9,
+      ttsRate: 1,
       ttsVolume: 1,
       ttsVoiceUri: null,
       readKorean: true,
       koreanRate: 1,
       koreanVoiceUri: null,
       ttsGapMs: 1000,
-      voiceMode: "recorded",
+      voiceMode: "device",
       revealSpeak: true,
       learnMode: "custom",
       chunkSize: 5,
