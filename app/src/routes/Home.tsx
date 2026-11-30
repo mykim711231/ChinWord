@@ -1,4 +1,5 @@
 import { ShareQr } from "@/components/ShareQr";
+import VoiceSetupBanner from "@/components/VoiceSetupBanner";
 import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import {
@@ -74,6 +75,7 @@ export default function Home() {
 
   return (
     <>
+      <VoiceSetupBanner locale="zh-CN" languageLabel="중국어" settingsTo="/settings" variant="token" />
       {/* 히어로 — 브랜드 + 핵심 진입(이어듣기/단어장) */}
       <section className="rounded-card bg-primary text-white p-5 mt-1 mb-4 shadow-card">
         <div className="text-xs opacity-80">중국어 어휘 학습</div>
