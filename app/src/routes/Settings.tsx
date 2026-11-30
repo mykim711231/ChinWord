@@ -153,6 +153,7 @@ function VoiceSelector() {
   const allVoices = cleanVoices(deviceVoices, "zh-CN");
   const savedMissing = !!s.ttsVoiceUri && !voices.some((v) => v.voiceURI === s.ttsVoiceUri);
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
+  const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const update = () => setDeviceVoices(window.speechSynthesis.getVoices());
@@ -194,7 +195,7 @@ function VoiceSelector() {
         </div>
       </Row>
       <div className="mt-3">
-        <VoiceSetupCard voices={allVoices} locale="zh-CN" languageLabel="중국어" variant="token" onRefresh={refreshVoices} />
+        <VoiceSetupCard voices={allVoices} locale="zh-CN" languageLabel="중국어" variant="token" externalUrl={externalUrl} onRefresh={refreshVoices} />
       </div>
     </>
   );
@@ -208,6 +209,7 @@ function KoreanVoiceSelector() {
   const allVoices = cleanVoices(deviceVoices, "ko-KR");
   const savedMissing = !!s.koreanVoiceUri && !voices.some((v) => v.voiceURI === s.koreanVoiceUri);
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
+  const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const update = () => setDeviceVoices(window.speechSynthesis.getVoices());
@@ -248,7 +250,7 @@ function KoreanVoiceSelector() {
         </div>
       </Row>
       <div className="mt-3">
-        <VoiceSetupCard voices={allVoices} locale="ko-KR" languageLabel="한국어" variant="token" onRefresh={refreshVoices} />
+        <VoiceSetupCard voices={allVoices} locale="ko-KR" languageLabel="한국어" variant="token" externalUrl={externalUrl} onRefresh={refreshVoices} />
       </div>
     </>
   );
@@ -256,6 +258,7 @@ function KoreanVoiceSelector() {
 
 export default function Settings() {
   const s = useSettings();
+  const externalUrl = openInChromeUrl(window.location.href);
   const fcAutoplay = useFlashcards((f) => f.autoplay);
   const setFcAutoplay = useFlashcards((f) => f.setAutoplay);
   const fcDirection = useFlashcards((f) => f.direction);
@@ -562,7 +565,7 @@ export default function Settings() {
         </Row>
 
         <VoiceSelector />
-        <VoiceHelp variant="token" />
+        <VoiceHelp variant="token" externalUrl={externalUrl} />
 
         <VoiceDiagnostic rate={s.ttsRate} voiceMode={s.voiceMode} />
 
