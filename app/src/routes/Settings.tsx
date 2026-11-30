@@ -562,7 +562,7 @@ export default function Settings() {
         </Row>
 
         <VoiceSelector />
-        <VoiceHelp />
+        <VoiceHelp variant="token" />
 
         <VoiceDiagnostic rate={s.ttsRate} voiceMode={s.voiceMode} />
 
