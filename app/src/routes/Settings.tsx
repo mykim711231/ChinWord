@@ -179,7 +179,7 @@ function VoiceSelector() {
     <>
       <Row
         label="중국어 음성 선택"
-        hint={voices.length ? `고음질 추천 음성 위주로 보여 줍니다${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "중국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
+        hint={voices.length ? `사용 가능한 음성을 모두 보여 줍니다${isIOS() ? " · iPhone은 웹에서 언어당 음성 1개만 제공해요" : ""}` : "중국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
       >
         <div className="flex flex-col items-end gap-1">
           <select
@@ -238,7 +238,7 @@ function KoreanVoiceSelector() {
     <>
       <Row
         label="한국어 음성 선택"
-        hint={voices.length ? `고음질 추천 음성 위주로 보여 줍니다${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "한국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
+        hint={voices.length ? `사용 가능한 음성을 모두 보여 줍니다${isIOS() ? " · iPhone은 웹에서 언어당 음성 1개만 제공해요" : ""}` : "한국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
       >
         <div className="flex flex-col items-end gap-1">
           <select
