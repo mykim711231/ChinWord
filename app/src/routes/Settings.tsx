@@ -58,7 +58,8 @@ import {
   type TtsTierMeta,
 } from "@/lib/ttsBulkDownload";
 import type { TtsTierState } from "@/state/settings";
-import { cleanVoices, watchVoices } from "@/lib/voiceList";
+import { cleanVoices, recommendVoices, voiceLabel, watchVoices } from "@/lib/voiceList";
+import VoiceSetupCard from "@/components/VoiceSetupCard";
 import { openInChromeUrl } from "@/lib/inapp";
 import VoiceHelp from "@/components/VoiceHelp";
 import { isIOS } from "@/lib/inapp";
@@ -146,64 +147,110 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
 
 function VoiceSelector() {
   const s = useSettings();
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  const voices = recommendVoices(deviceVoices, "zh-CN");
+  const allVoices = cleanVoices(deviceVoices, "zh-CN");
+  const savedMissing = !!s.ttsVoiceUri && !voices.some((v) => v.voiceURI === s.ttsVoiceUri);
+  const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const update = () => setVoices(cleanVoices(window.speechSynthesis.getVoices(), "zh-CN"));
+    const update = () => setDeviceVoices(window.speechSynthesis.getVoices());
     const stopVoices = watchVoices(update);
     return () => stopVoices();
   }, []);
   return (
-    <Row
-      label="중국어 음성 선택"
-      hint={voices.length ? `기기·온라인 음성 중 선택${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "중국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
-    >
-      <select
-        aria-label="중국어 음성 선택"
-        value={s.ttsVoiceUri ?? ""}
-        disabled={s.voiceMode !== "device"}
-        onChange={(event) => s.setTtsVoiceUri(event.target.value || null)}
-        className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm disabled:opacity-40"
+    <>
+      <Row
+        label="중국어 음성 선택"
+        hint={voices.length ? `고음질 추천 음성 위주로 보여 줍니다${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "중국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
       >
-        <option value="">자동</option>
-        {voices.map((voice) => (
-          <option key={voice.voiceURI} value={voice.voiceURI}>
-            {voice.name} · {voice.lang}{voice.localService === false ? " · 온라인" : ""}
-          </option>
-        ))}
-      </select>
-    </Row>
+        <div className="flex flex-col items-end gap-1">
+          <select
+            aria-label="중국어 음성 선택"
+            value={s.ttsVoiceUri ?? ""}
+            disabled={s.voiceMode !== "device"}
+            onChange={(event) => s.setTtsVoiceUri(event.target.value || null)}
+            className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm disabled:opacity-40"
+          >
+            <option value="">자동 (추천 음성)</option>
+            {savedMissing && <option value={s.ttsVoiceUri ?? ""}>선택한 음성(현재 감지 안 됨)</option>}
+            <optgroup label="추천 음성">
+              {voices.map((voice) => (
+                <option key={`rec-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
+              ))}
+            </optgroup>
+            {showAll && (
+              <optgroup label="전체 음성">
+                {allVoices.map((voice) => (
+                  <option key={`all-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-xs font-semibold text-primary underline">
+            {showAll ? "추천 음성만 보기" : "전체 음성 보기"}
+          </button>
+        </div>
+      </Row>
+      <div className="mt-3">
+        <VoiceSetupCard voices={allVoices} locale="zh-CN" languageLabel="중국어" variant="token" onRefresh={refreshVoices} />
+      </div>
+    </>
   );
 }
 
 function KoreanVoiceSelector() {
   const s = useSettings();
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  const voices = recommendVoices(deviceVoices, "ko-KR");
+  const allVoices = cleanVoices(deviceVoices, "ko-KR");
+  const savedMissing = !!s.koreanVoiceUri && !voices.some((v) => v.voiceURI === s.koreanVoiceUri);
+  const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const update = () => setVoices(cleanVoices(window.speechSynthesis.getVoices(), "ko-KR"));
+    const update = () => setDeviceVoices(window.speechSynthesis.getVoices());
     const stopVoices = watchVoices(update);
     return () => stopVoices();
   }, []);
   return (
-    <Row
-      label="한국어 음성 선택"
-      hint={voices.length ? `기기·온라인 음성 중 선택${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "한국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
-    >
-      <select
-        aria-label="한국어 음성 선택"
-        value={s.koreanVoiceUri ?? ""}
-        onChange={(event) => s.setKoreanVoiceUri(event.target.value || null)}
-        className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm"
+    <>
+      <Row
+        label="한국어 음성 선택"
+        hint={voices.length ? `고음질 추천 음성 위주로 보여 줍니다${isIOS() ? " · iPhone에서는 Google 온라인 음성이 제공되지 않아요" : ""}` : "한국어 음성이 보이지 않으면 기기 음성팩을 설치해 주세요"}
       >
-        <option value="">자동</option>
-        {voices.map((voice) => (
-          <option key={voice.voiceURI} value={voice.voiceURI}>
-            {voice.name} · {voice.lang}{voice.localService === false ? " · 온라인" : ""}
-          </option>
-        ))}
-      </select>
-    </Row>
+        <div className="flex flex-col items-end gap-1">
+          <select
+            aria-label="한국어 음성 선택"
+            value={s.koreanVoiceUri ?? ""}
+            onChange={(event) => s.setKoreanVoiceUri(event.target.value || null)}
+            className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm"
+          >
+            <option value="">자동 (추천 음성)</option>
+            {savedMissing && <option value={s.koreanVoiceUri ?? ""}>선택한 음성(현재 감지 안 됨)</option>}
+            <optgroup label="추천 음성">
+              {voices.map((voice) => (
+                <option key={`rec-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
+              ))}
+            </optgroup>
+            {showAll && (
+              <optgroup label="전체 음성">
+                {allVoices.map((voice) => (
+                  <option key={`all-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-xs font-semibold text-primary underline">
+            {showAll ? "추천 음성만 보기" : "전체 음성 보기"}
+          </button>
+        </div>
+      </Row>
+      <div className="mt-3">
+        <VoiceSetupCard voices={allVoices} locale="ko-KR" languageLabel="한국어" variant="token" onRefresh={refreshVoices} />
+      </div>
+    </>
   );
 }
 
