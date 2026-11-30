@@ -58,7 +58,7 @@ import {
   type TtsTierMeta,
 } from "@/lib/ttsBulkDownload";
 import type { TtsTierState } from "@/state/settings";
-import { cleanVoices, findVoice, recommendVoices, voiceLabel, watchVoices } from "@/lib/voiceList";
+import { cleanVoices, findVoice, voiceLabel, watchVoices } from "@/lib/voiceList";
 import VoiceSetupCard from "@/components/VoiceSetupCard";
 import { openInChromeUrl } from "@/lib/inapp";
 import VoiceHelp from "@/components/VoiceHelp";
@@ -148,12 +148,9 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
 function VoiceSelector() {
   const s = useSettings();
   const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [showAll, setShowAll] = useState(false);
-  const voices = recommendVoices(deviceVoices, "zh-CN");
-  const allVoices = cleanVoices(deviceVoices, "zh-CN");
-  const savedVoice = findVoice(allVoices, s.ttsVoiceUri);
+  const voices = cleanVoices(deviceVoices, "zh-CN");
+  const savedVoice = findVoice(voices, s.ttsVoiceUri);
   const savedMissing = !!s.ttsVoiceUri && !savedVoice;
-  const savedExtra = !!savedVoice && !voices.some((v) => v.voiceURI === savedVoice.voiceURI);
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
@@ -192,29 +189,16 @@ function VoiceSelector() {
             onChange={(event) => s.setTtsVoiceUri(event.target.value || null)}
             className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm disabled:opacity-40"
           >
-            <option value="">자동 (추천 음성)</option>
+            <option value="">자동</option>
             {savedMissing && <option value={s.ttsVoiceUri ?? ""}>선택한 음성(기기에서 감지 안 됨)</option>}
-            {savedExtra && savedVoice && <option value={savedVoice.voiceURI}>{voiceLabel(savedVoice)} · 현재 선택</option>}
-            <optgroup label="추천 음성">
-              {voices.map((voice) => (
-                <option key={`rec-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
-              ))}
-            </optgroup>
-            {showAll && (
-              <optgroup label="전체 음성">
-                {allVoices.map((voice) => (
-                  <option key={`all-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
-                ))}
-              </optgroup>
-            )}
+            {voices.map((voice) => (
+              <option key={voice.voiceURI} value={voice.voiceURI}>{voiceLabel(voice)}</option>
+            ))}
           </select>
-          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-xs font-semibold text-primary underline">
-            {showAll ? "추천 음성만 보기" : "전체 음성 보기"}
-          </button>
         </div>
       </Row>
       <div className="mt-3">
-        <VoiceSetupCard voices={allVoices} locale="zh-CN" languageLabel="중국어" variant="token" externalUrl={externalUrl} onRefresh={refreshVoices} />
+        <VoiceSetupCard voices={voices} locale="zh-CN" languageLabel="중국어" variant="token" externalUrl={externalUrl} onRefresh={refreshVoices} />
       </div>
     </>
   );
@@ -223,12 +207,9 @@ function VoiceSelector() {
 function KoreanVoiceSelector() {
   const s = useSettings();
   const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [showAll, setShowAll] = useState(false);
-  const voices = recommendVoices(deviceVoices, "ko-KR");
-  const allVoices = cleanVoices(deviceVoices, "ko-KR");
-  const savedVoice = findVoice(allVoices, s.koreanVoiceUri);
+  const voices = cleanVoices(deviceVoices, "ko-KR");
+  const savedVoice = findVoice(voices, s.koreanVoiceUri);
   const savedMissing = !!s.koreanVoiceUri && !savedVoice;
-  const savedExtra = !!savedVoice && !voices.some((v) => v.voiceURI === savedVoice.voiceURI);
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
@@ -266,29 +247,16 @@ function KoreanVoiceSelector() {
             onChange={(event) => s.setKoreanVoiceUri(event.target.value || null)}
             className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm"
           >
-            <option value="">자동 (추천 음성)</option>
+            <option value="">자동</option>
             {savedMissing && <option value={s.koreanVoiceUri ?? ""}>선택한 음성(기기에서 감지 안 됨)</option>}
-            {savedExtra && savedVoice && <option value={savedVoice.voiceURI}>{voiceLabel(savedVoice)} · 현재 선택</option>}
-            <optgroup label="추천 음성">
-              {voices.map((voice) => (
-                <option key={`rec-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
-              ))}
-            </optgroup>
-            {showAll && (
-              <optgroup label="전체 음성">
-                {allVoices.map((voice) => (
-                  <option key={`all-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
-                ))}
-              </optgroup>
-            )}
+            {voices.map((voice) => (
+              <option key={voice.voiceURI} value={voice.voiceURI}>{voiceLabel(voice)}</option>
+            ))}
           </select>
-          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-xs font-semibold text-primary underline">
-            {showAll ? "추천 음성만 보기" : "전체 음성 보기"}
-          </button>
         </div>
       </Row>
       <div className="mt-3">
-        <VoiceSetupCard voices={allVoices} locale="ko-KR" languageLabel="한국어" variant="token" externalUrl={externalUrl} onRefresh={refreshVoices} />
+        <VoiceSetupCard voices={voices} locale="ko-KR" languageLabel="한국어" variant="token" externalUrl={externalUrl} onRefresh={refreshVoices} />
       </div>
     </>
   );

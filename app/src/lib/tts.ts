@@ -22,7 +22,7 @@
  *  - zh 음성이 없으면 `u.lang = "zh-CN"` 만 힌트로 두고 OS 라우팅에 위임.
  */
 import ttsManifest from "@/data/zh-tts-manifest.json";
-import { cleanVoices, pickVoice, rankVoices } from "./voiceList";
+import { cleanVoices, findVoice, pickVoice } from "./voiceList";
 
 export const ZH_LANGS = ["zh-CN", "zh-Hans-CN", "zh", "cmn-Hans-CN"];
 
@@ -127,12 +127,8 @@ export function getVoices(): SpeechSynthesisVoice[] {
 
 export function pickMandarinVoice(preferredURI?: string | null): SpeechSynthesisVoice | null {
   const voices = cleanVoices(getVoices(), "zh-CN").filter((v) => typeof navigator === "undefined" || navigator.onLine || v.localService !== false);
-  if (preferredURI) { const picked = voices.find((v) => v.voiceURI === preferredURI); if (picked) return picked; }
-  if (voices.length === 0) return null;
-  // 음질 점수 순으로 정렬한 뒤 zh-CN/SG/Hans 변종만 고른다.
-  // zh-TW(대만)·zh-HK(광동어)는 학습 목적과 맞지 않아 의도적으로 제외한다.
-  const ranked = rankVoices(voices, "zh-CN");
-  return ranked.find((v) => ZH_CN_LIKE_RE.test(v.lang) || ZH_LANGS.includes(v.lang)) ?? null;
+  if (preferredURI) { const picked = findVoice(voices, preferredURI); if (picked) return picked; }
+  return voices[0] ?? null;
 }
 
 /** Wait for voices to be available (Chrome async load). */
