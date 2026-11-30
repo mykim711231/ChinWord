@@ -22,7 +22,7 @@
  *  - zh 음성이 없으면 `u.lang = "zh-CN"` 만 힌트로 두고 OS 라우팅에 위임.
  */
 import ttsManifest from "@/data/zh-tts-manifest.json";
-import { cleanVoices } from "./voiceList";
+import { cleanVoices, pickVoice, rankVoices } from "./voiceList";
 
 export const ZH_LANGS = ["zh-CN", "zh-Hans-CN", "zh", "cmn-Hans-CN"];
 
@@ -126,23 +126,13 @@ export function getVoices(): SpeechSynthesisVoice[] {
 }
 
 export function pickMandarinVoice(preferredURI?: string | null): SpeechSynthesisVoice | null {
-  const voices = cleanVoices(getVoices(), "zh-CN");
+  const voices = cleanVoices(getVoices(), "zh-CN").filter((v) => typeof navigator === "undefined" || navigator.onLine || v.localService !== false);
   if (preferredURI) { const picked = voices.find((v) => v.voiceURI === preferredURI); if (picked) return picked; }
   if (voices.length === 0) return null;
-  // Exact lang priority — zh-CN first, then close variants
-  for (const lang of ZH_LANGS) {
-    const v = voices.find((vc) => vc.lang === lang);
-    if (v) return v;
-  }
-  // Loose match — any zh-CN-like variant (zh-Hans, zh-SG, zh_CN, etc.)
-  const cnLike = voices.find((v) => ZH_CN_LIKE_RE.test(v.lang));
-  if (cnLike) return cnLike;
-  // zh-TW(대만 만다린)·zh-HK(광동어) 는 의도적으로 fallback 에서 제외한다.
-  // 대만 발음은 권설음·儿化음 차이가 크고 광동어는 전혀 다른 방언이라
-  // "북경 표준어" 학습 목적과 맞지 않는다. voice 가 없으면 null 반환 →
-  // configureUtterance() 가 `u.lang = "zh-CN"` 만 힌트로 두어 OS 가
-  // zh-CN voice 가 있을 경우 라우팅하도록 위임 (없으면 발음 포기).
-  return null;
+  // 음질 점수 순으로 정렬한 뒤 zh-CN/SG/Hans 변종만 고른다.
+  // zh-TW(대만)·zh-HK(광동어)는 학습 목적과 맞지 않아 의도적으로 제외한다.
+  const ranked = rankVoices(voices, "zh-CN");
+  return ranked.find((v) => ZH_CN_LIKE_RE.test(v.lang) || ZH_LANGS.includes(v.lang)) ?? null;
 }
 
 /** Wait for voices to be available (Chrome async load). */
@@ -583,11 +573,7 @@ export function speakKoreanAsync(
     const u = new SpeechSynthesisUtterance(cleaned);
     u.lang = "ko-KR";
     // 한국어 음성 선택 — ko-KR, ko 등
-    const voices = getVoices();
-    const wanted = preferredKoreanVoiceUri();
-    const koVoice =
-      (wanted ? voices.find((v) => v.voiceURI === wanted) : undefined) ??
-      voices.find((v) => /^ko(-|_)?/i.test(v.lang));
+    const koVoice = pickVoice(getVoices(), "ko-KR", preferredKoreanVoiceUri());
     if (koVoice) {
       u.voice = koVoice;
       u.lang = koVoice.lang;
