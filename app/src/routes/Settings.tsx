@@ -58,7 +58,7 @@ import {
   type TtsTierMeta,
 } from "@/lib/ttsBulkDownload";
 import type { TtsTierState } from "@/state/settings";
-import { cleanVoices, recommendVoices, voiceLabel, watchVoices } from "@/lib/voiceList";
+import { cleanVoices, findVoice, recommendVoices, voiceLabel, watchVoices } from "@/lib/voiceList";
 import VoiceSetupCard from "@/components/VoiceSetupCard";
 import { openInChromeUrl } from "@/lib/inapp";
 import VoiceHelp from "@/components/VoiceHelp";
@@ -151,7 +151,9 @@ function VoiceSelector() {
   const [showAll, setShowAll] = useState(false);
   const voices = recommendVoices(deviceVoices, "zh-CN");
   const allVoices = cleanVoices(deviceVoices, "zh-CN");
-  const savedMissing = !!s.ttsVoiceUri && !voices.some((v) => v.voiceURI === s.ttsVoiceUri);
+  const savedVoice = findVoice(allVoices, s.ttsVoiceUri);
+  const savedMissing = !!s.ttsVoiceUri && !savedVoice;
+  const savedExtra = !!savedVoice && !voices.some((v) => v.voiceURI === savedVoice.voiceURI);
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
@@ -160,6 +162,22 @@ function VoiceSelector() {
     const stopVoices = watchVoices(update);
     return () => stopVoices();
   }, []);
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const refresh = () => setDeviceVoices(window.speechSynthesis.getVoices());
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  useEffect(() => {
+    if (!deviceVoices.length) return;
+    const found = findVoice(cleanVoices(deviceVoices, "zh-CN"), s.ttsVoiceUri);
+    if (found && s.ttsVoiceUri && found.voiceURI !== s.ttsVoiceUri) s.setTtsVoiceUri(found.voiceURI);
+  }, [deviceVoices, s.ttsVoiceUri]);
   return (
     <>
       <Row
@@ -175,7 +193,8 @@ function VoiceSelector() {
             className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm disabled:opacity-40"
           >
             <option value="">자동 (추천 음성)</option>
-            {savedMissing && <option value={s.ttsVoiceUri ?? ""}>선택한 음성(현재 감지 안 됨)</option>}
+            {savedMissing && <option value={s.ttsVoiceUri ?? ""}>선택한 음성(기기에서 감지 안 됨)</option>}
+            {savedExtra && savedVoice && <option value={savedVoice.voiceURI}>{voiceLabel(savedVoice)} · 현재 선택</option>}
             <optgroup label="추천 음성">
               {voices.map((voice) => (
                 <option key={`rec-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
@@ -207,7 +226,9 @@ function KoreanVoiceSelector() {
   const [showAll, setShowAll] = useState(false);
   const voices = recommendVoices(deviceVoices, "ko-KR");
   const allVoices = cleanVoices(deviceVoices, "ko-KR");
-  const savedMissing = !!s.koreanVoiceUri && !voices.some((v) => v.voiceURI === s.koreanVoiceUri);
+  const savedVoice = findVoice(allVoices, s.koreanVoiceUri);
+  const savedMissing = !!s.koreanVoiceUri && !savedVoice;
+  const savedExtra = !!savedVoice && !voices.some((v) => v.voiceURI === savedVoice.voiceURI);
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
@@ -216,6 +237,22 @@ function KoreanVoiceSelector() {
     const stopVoices = watchVoices(update);
     return () => stopVoices();
   }, []);
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const refresh = () => setDeviceVoices(window.speechSynthesis.getVoices());
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  useEffect(() => {
+    if (!deviceVoices.length) return;
+    const found = findVoice(cleanVoices(deviceVoices, "ko-KR"), s.koreanVoiceUri);
+    if (found && s.koreanVoiceUri && found.voiceURI !== s.koreanVoiceUri) s.setKoreanVoiceUri(found.voiceURI);
+  }, [deviceVoices, s.koreanVoiceUri]);
   return (
     <>
       <Row
@@ -230,7 +267,8 @@ function KoreanVoiceSelector() {
             className="w-full max-w-[60vw] rounded-xl border border-divider bg-bg px-3 py-2 text-sm"
           >
             <option value="">자동 (추천 음성)</option>
-            {savedMissing && <option value={s.koreanVoiceUri ?? ""}>선택한 음성(현재 감지 안 됨)</option>}
+            {savedMissing && <option value={s.koreanVoiceUri ?? ""}>선택한 음성(기기에서 감지 안 됨)</option>}
+            {savedExtra && savedVoice && <option value={savedVoice.voiceURI}>{voiceLabel(savedVoice)} · 현재 선택</option>}
             <optgroup label="추천 음성">
               {voices.map((voice) => (
                 <option key={`rec-${voice.voiceURI}`} value={voice.voiceURI}>{voiceLabel(voice)}</option>
