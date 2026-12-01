@@ -19,7 +19,11 @@ try {
 
 // 학습 기록이 브라우저 자동 정리(iOS 7일 미사용 등)로 사라지지 않도록
 // 영구 저장소 승격을 요청한다. 멱등이므로 매 부팅 호출해도 무방.
-void requestPersistentStorage();
+// 저장소 권한 요청은 화면을 그린 뒤 유휴 시간에 처리한다.
+const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+const requestStorage = () => void requestPersistentStorage();
+if (idle) idle(requestStorage, { timeout: 2000 });
+else setTimeout(requestStorage, 1200);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
