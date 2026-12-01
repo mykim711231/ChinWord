@@ -92,7 +92,15 @@ export default defineConfig({
           "**/*.{css,html,svg,ico,woff2,webmanifest}",
           "assets/*.js",
         ],
-        globIgnores: ["sw.js", "workbox-*.js"],
+        globIgnores: [
+          "sw.js",
+          "workbox-*.js",
+          // 무거운 lazy 라우트 청크는 설치 때 받지 않고 route-chunks 런타임 캐시로 처리한다.
+          "assets/Search-*.js",
+          "assets/hsk-themes-*.js",
+          "assets/tts-*.js",
+          "assets/Settings-*.js",
+        ],
         // 콘텐츠 JSON 이 번들된 청크가 커질 수 있어 안전 마진 5 MiB.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
