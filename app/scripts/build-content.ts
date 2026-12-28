@@ -82,8 +82,16 @@ function extractHskId(block: string): string {
 // 학습 기록용 id는 유지하고, 별도로 기록한 HSK 출처의 표제어와 등급을 검사한다.
 const hskSource = new Map(
   (JSON.parse(readFileSync(join(APP_ROOT, "src", "data", "hsk-words.json"), "utf8")) as
-    { id: string; word: string; hskLevel: number }[]).map((entry) => [entry.id, entry]),
+    { id: string; word: string; pinyin: string; hskLevel: number }[]).map((entry) => [entry.id, entry]),
 );
+const reviewSources = JSON.parse(readFileSync(
+  join(SRC_DIR, "hsk-themes", "hsk-review-references.json"), "utf8",
+)) as Record<string, Record<string, { word: string; pinyin: string; level: string }>>;
+
+const normalizedPinyin = (value: string) => value.toLowerCase()
+  .replace(/[\s\-'’]/g, "").replace(/u:/g, "ü").replace(/v/g, "ü");
+const pinyinSyllables = (value: string) => normalizedPinyin(value).normalize("NFD")
+  .replace(/[\u0300\u0301\u0304\u030c]/g, "");
 
 /** hsk-themes/Basic, Mid 파일 파싱 → HskThemeVocabGroup */
 function parseHskThemeVocabFile(
@@ -113,9 +121,9 @@ function parseHskThemeVocabFile(
     for (let i = 1; i < blockLines.length; i++) {
       const ln = blockLines[i];
       if (/^-\s*한자\s*풀이/.test(ln)) { inHanja = true; continue; }
-      if (/^-\s*HSK\s*등급/.test(ln)) {
+      if (/^-\s*HSK(?:\s*2021)?\s*등급/.test(ln)) {
         inHanja = false;
-        const m = ln.match(/(\d+)\s*급/);
+        const m = ln.match(/(\d+)(?:~\d+)?\s*급/);
         if (m) hskLevel = parseInt(m[1], 10);
         continue;
       }
@@ -129,12 +137,37 @@ function parseHskThemeVocabFile(
     // hsk-themes 파일은 <!-- id: hsk_N_NNNN --> 을 포함
     const hskId = extractHskId(block);
     const entryId = hskId || `${id}_${String(header.num).padStart(2, "0")}`;
-    const ref = block.match(/<!--\s*hsk-ref:\s*(\S+)\s*-->/)?.[1];
-    if (ref && ref !== "unverified") {
-      const source = hskSource.get(ref);
-      if (!source || source.word !== header.word || source.hskLevel !== hskLevel) {
-        throw new Error(`HSK source mismatch: ${filePath} / ${header.word} / ${ref}`);
+    const ref2021 = block.match(/<!--\s*hsk-2021-ref:\s*(\S+)\s*-->/)?.[1];
+    const ref2025 = block.match(/<!--\s*hsk-2025-ref:\s*(\S+)\s*-->/)?.[1];
+    const grades = [...block.matchAll(/^-\s*HSK (2021|2025) 등급:\s*(.+)$/gm)];
+    const gradeByEdition = new Map(grades.map((match) => [match[1], match[2].trim()]));
+    if (!grades.length || gradeByEdition.size !== grades.length || /<!--\s*hsk-ref:/.test(block) ||
+        (!ref2021 && gradeByEdition.has("2021") && gradeByEdition.get("2021") !== "미확인") ||
+        (!ref2025 && gradeByEdition.has("2025") && gradeByEdition.get("2025") !== "미확인")) {
+      throw new Error(`HSK grade requires an edition and matching source: ${filePath} / ${header.word}`);
+    }
+    if (ref2021) {
+      const local = hskSource.get(ref2021);
+      const source = local
+        ? { word: local.word, pinyin: local.pinyin, level: String(local.hskLevel) }
+        : reviewSources["2021"][ref2021];
+      const label = block.match(/^-\s*HSK 2021 등급:\s*(\d+)(?:~\d+)?급/m)?.[1];
+      if (!source || source.word !== header.word ||
+          normalizedPinyin(source.pinyin) !== normalizedPinyin(header.pinyin) ||
+          Number(source.level.split("-")[0]) !== hskLevel || Number(label) !== hskLevel) {
+        throw new Error(`HSK 2021 source mismatch: ${filePath} / ${header.word}`);
       }
+    }
+    let hsk2025Level: string | undefined;
+    if (ref2025) {
+      const source = reviewSources["2025"][ref2025];
+      const label = block.match(/^-\s*HSK 2025 등급:\s*([\d~]+)급/m)?.[1];
+      if (!source || source.word !== header.word ||
+          pinyinSyllables(source.pinyin) !== pinyinSyllables(header.pinyin) ||
+          source.level.replace("-", "~") !== label) {
+        throw new Error(`HSK 2025 source mismatch: ${filePath} / ${header.word}`);
+      }
+      hsk2025Level = label;
     }
 
     entries.push({
@@ -145,6 +178,9 @@ function parseHskThemeVocabFile(
       meaning: header.meaning,
       hanjaBreakdown: hanja,
       hskLevel,
+      ...(ref2021 ? { hsk2021Reviewed: true } : {}),
+      ...(hsk2025Level ? { hsk2025Level } : {}),
+      ...(!ref2021 && !ref2025 ? { hskUnverified: true } : {}),
     });
   }
 

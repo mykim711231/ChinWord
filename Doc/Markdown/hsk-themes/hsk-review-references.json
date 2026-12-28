@@ -1,0 +1,953 @@
+{
+  "sources": {
+    "2021": "https://github.com/ivankra/hsk30",
+    "2025": "https://github.com/uranbekanarbaev/hsk-3.0-vocabulary-dataset",
+    "syllabus2025": "https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf"
+  },
+  "2021": {
+    "L4-0565": {
+      "word": "妻子",
+      "pinyin": "qīzi",
+      "level": "4",
+      "pos": "N"
+    },
+    "L7-4805": {
+      "word": "咽",
+      "pinyin": "yàn",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L2-0573": {
+      "word": "味道",
+      "pinyin": "wèidào",
+      "level": "2",
+      "pos": "N"
+    },
+    "L1-0432": {
+      "word": "一会儿",
+      "pinyin": "yīhuìr",
+      "level": "1",
+      "pos": ""
+    },
+    "L1-0226": {
+      "word": "马上",
+      "pinyin": "mǎshàng",
+      "level": "1",
+      "pos": "Adv"
+    },
+    "L2-0209": {
+      "word": "过去",
+      "pinyin": "guòqù",
+      "level": "2",
+      "pos": "V"
+    },
+    "L1-0315": {
+      "word": "上",
+      "pinyin": "shàng",
+      "level": "1",
+      "pos": "N/V"
+    },
+    "L1-0071": {
+      "word": "地方",
+      "pinyin": "dìfang",
+      "level": "1",
+      "pos": "N"
+    },
+    "L1-0282": {
+      "word": "旁边",
+      "pinyin": "pángbiān",
+      "level": "1",
+      "pos": "N"
+    },
+    "L1-0220": {
+      "word": "楼下",
+      "pinyin": "lóu xià",
+      "level": "1",
+      "pos": ""
+    },
+    "L1-0219": {
+      "word": "楼上",
+      "pinyin": "lóu shàng",
+      "level": "1",
+      "pos": ""
+    },
+    "L3-0756": {
+      "word": "卫生间",
+      "pinyin": "wèishēngjiān",
+      "level": "3",
+      "pos": "N"
+    },
+    "L3-0949": {
+      "word": "转",
+      "pinyin": "zhuǎn",
+      "level": "3",
+      "pos": "V"
+    },
+    "L1-0283": {
+      "word": "跑",
+      "pinyin": "pǎo",
+      "level": "1",
+      "pos": "V"
+    },
+    "L1-0158": {
+      "word": "回来",
+      "pinyin": "huílái",
+      "level": "1",
+      "pos": ""
+    },
+    "L1-0466": {
+      "word": "这里",
+      "pinyin": "zhèlǐ",
+      "level": "1",
+      "pos": "Pron"
+    },
+    "L1-0465": {
+      "word": "这边",
+      "pinyin": "zhèbiān",
+      "level": "1",
+      "pos": "Pron"
+    },
+    "L4-0112": {
+      "word": "处",
+      "pinyin": "chù",
+      "level": "4",
+      "pos": "N"
+    },
+    "L4-0612": {
+      "word": "森林",
+      "pinyin": "sēnlín",
+      "level": "4",
+      "pos": "N"
+    },
+    "L2-0131": {
+      "word": "东方",
+      "pinyin": "dōngfāng",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0583": {
+      "word": "西方",
+      "pinyin": "xīfāng",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0392": {
+      "word": "南方",
+      "pinyin": "nánfāng",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0016": {
+      "word": "北方",
+      "pinyin": "běifāng",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0414": {
+      "word": "便宜",
+      "pinyin": "piányi",
+      "level": "2",
+      "pos": "Adj/N"
+    },
+    "L1-0095": {
+      "word": "多少",
+      "pinyin": "duōshao",
+      "level": "1",
+      "pos": "Pron"
+    },
+    "L2-0565": {
+      "word": "万",
+      "pinyin": "wàn",
+      "level": "2",
+      "pos": "Num"
+    },
+    "L2-0273": {
+      "word": "角",
+      "pinyin": "jiǎo",
+      "level": "2",
+      "pos": "M/N"
+    },
+    "L7-5286": {
+      "word": "折扣",
+      "pinyin": "zhékòu",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L2-0006": {
+      "word": "白色",
+      "pinyin": "báisè",
+      "level": "2",
+      "pos": "N"
+    },
+    "L3-0676": {
+      "word": "受伤",
+      "pinyin": "shòushāng",
+      "level": "3",
+      "pos": ""
+    },
+    "L2-0262": {
+      "word": "检查",
+      "pinyin": "jiǎnchá",
+      "level": "2",
+      "pos": "V/N"
+    },
+    "L7-0566": {
+      "word": "处方",
+      "pinyin": "chǔfāng",
+      "level": "7-9",
+      "pos": "V/N"
+    },
+    "L4-0323": {
+      "word": "呼吸",
+      "pinyin": "hūxī",
+      "level": "4",
+      "pos": "V"
+    },
+    "L3-0030": {
+      "word": "背",
+      "pinyin": "bèi",
+      "level": "3",
+      "pos": "N"
+    },
+    "L5-0144": {
+      "word": "聪明",
+      "pinyin": "cōngmíng",
+      "level": "5",
+      "pos": "Adj"
+    },
+    "L5-0863": {
+      "word": "学科",
+      "pinyin": "xuékē",
+      "level": "5",
+      "pos": "N"
+    },
+    "L3-0879": {
+      "word": "责任",
+      "pinyin": "zérèn",
+      "level": "3",
+      "pos": "N"
+    },
+    "L2-0665": {
+      "word": "意见",
+      "pinyin": "yìjiàn",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0401": {
+      "word": "鸟",
+      "pinyin": "niǎo",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0622": {
+      "word": "星星",
+      "pinyin": "xīngxing",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0698": {
+      "word": "月亮",
+      "pinyin": "yuèliang",
+      "level": "2",
+      "pos": "N"
+    },
+    "L2-0518": {
+      "word": "太阳",
+      "pinyin": "tàiyáng",
+      "level": "2",
+      "pos": "N"
+    },
+    "L4-0579": {
+      "word": "浅",
+      "pinyin": "qiǎn",
+      "level": "4",
+      "pos": "Adj"
+    },
+    "L4-0022": {
+      "word": "薄",
+      "pinyin": "báo",
+      "level": "4",
+      "pos": "Adj"
+    },
+    "L6-0999": {
+      "word": "与",
+      "pinyin": "yǔ",
+      "level": "6",
+      "pos": "Prep/Conj"
+    },
+    "L6-0521": {
+      "word": "啦",
+      "pinyin": "la",
+      "level": "6",
+      "pos": "Aux"
+    },
+    "L6-1137": {
+      "word": "作",
+      "pinyin": "zuò",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0566": {
+      "word": "嘛",
+      "pinyin": "ma",
+      "level": "6",
+      "pos": "Aux"
+    },
+    "L6-0086": {
+      "word": "藏",
+      "pinyin": "cáng",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0400": {
+      "word": "混",
+      "pinyin": "hùn",
+      "level": "6",
+      "pos": "V/Adv"
+    },
+    "L6-0450": {
+      "word": "解",
+      "pinyin": "jiě",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0616": {
+      "word": "泡",
+      "pinyin": "pào",
+      "level": "6",
+      "pos": "V/N"
+    },
+    "L6-1125": {
+      "word": "足",
+      "pinyin": "zú",
+      "level": "6",
+      "pos": "Adj/Adv"
+    },
+    "L6-0203": {
+      "word": "档",
+      "pinyin": "dàng",
+      "level": "6",
+      "pos": "N"
+    },
+    "L6-0787": {
+      "word": "趟",
+      "pinyin": "tàng",
+      "level": "6",
+      "pos": "M"
+    },
+    "L6-0781": {
+      "word": "踏",
+      "pinyin": "tà",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0201": {
+      "word": "当天",
+      "pinyin": "dàngtiān",
+      "level": "6",
+      "pos": "N"
+    },
+    "L6-1132": {
+      "word": "钻",
+      "pinyin": "zuān",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0634": {
+      "word": "铺",
+      "pinyin": "pū",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0503": {
+      "word": "看好",
+      "pinyin": "kànhǎo",
+      "level": "6",
+      "pos": "V"
+    },
+    "L6-0043": {
+      "word": "扁",
+      "pinyin": "biǎn",
+      "level": "6",
+      "pos": "Adj"
+    },
+    "L6-0617": {
+      "word": "炮",
+      "pinyin": "pào",
+      "level": "6",
+      "pos": "N"
+    },
+    "L6-0258": {
+      "word": "番",
+      "pinyin": "fān",
+      "level": "6",
+      "pos": "M"
+    },
+    "L6-1091": {
+      "word": "粥",
+      "pinyin": "zhōu",
+      "level": "6",
+      "pos": "N"
+    },
+    "L7-3690": {
+      "word": "狮子",
+      "pinyin": "shīzi",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-0031": {
+      "word": "熬",
+      "pinyin": "áo",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-2836": {
+      "word": "闷",
+      "pinyin": "mèn",
+      "level": "7-9",
+      "pos": "Adj"
+    },
+    "L7-4444": {
+      "word": "虾",
+      "pinyin": "xiā",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-0036": {
+      "word": "奥运会",
+      "pinyin": "Àoyùnhuì",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-2378": {
+      "word": "壳",
+      "pinyin": "ké",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-5477": {
+      "word": "拽",
+      "pinyin": "zhuài",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-1925": {
+      "word": "祭",
+      "pinyin": "jì",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-2851": {
+      "word": "谜",
+      "pinyin": "mí",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-0464": {
+      "word": "盛",
+      "pinyin": "chéng",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-5036": {
+      "word": "涌",
+      "pinyin": "yǒng",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-4592": {
+      "word": "泄露",
+      "pinyin": "xièlòu",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-2517": {
+      "word": "懒得",
+      "pinyin": "lǎnde",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-2708": {
+      "word": "搂",
+      "pinyin": "lǒu",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-2146": {
+      "word": "金子",
+      "pinyin": "jīnzi",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-2297": {
+      "word": "锯",
+      "pinyin": "jù",
+      "level": "7-9",
+      "pos": "N/V"
+    },
+    "L7-4939": {
+      "word": "一塌糊涂",
+      "pinyin": "yītāhútú",
+      "level": "7-9",
+      "pos": ""
+    },
+    "L7-1135": {
+      "word": "分量",
+      "pinyin": "fènliàng",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-2418": {
+      "word": "空地",
+      "pinyin": "kòngdì",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-0471": {
+      "word": "秤",
+      "pinyin": "chèng",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-1166": {
+      "word": "风筝",
+      "pinyin": "fēngzheng",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-4768": {
+      "word": "延误",
+      "pinyin": "yánwù",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L7-1470": {
+      "word": "管子",
+      "pinyin": "guǎnzi",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-4273": {
+      "word": "忘不了",
+      "pinyin": "wàng bu liǎo",
+      "level": "7-9",
+      "pos": ""
+    },
+    "L7-1502": {
+      "word": "闺女",
+      "pinyin": "guīnü",
+      "level": "7-9",
+      "pos": "N"
+    },
+    "L7-2537": {
+      "word": "老实说",
+      "pinyin": "lǎoshishuō",
+      "level": "7-9",
+      "pos": ""
+    },
+    "L7-2561": {
+      "word": "离谱儿",
+      "pinyin": "lípǔr",
+      "level": "7-9",
+      "pos": ""
+    },
+    "L7-3993": {
+      "word": "贪玩儿",
+      "pinyin": "tānwánr",
+      "level": "7-9",
+      "pos": "V"
+    },
+    "L5-0591": {
+      "word": "抢",
+      "pinyin": "qiǎng",
+      "level": "5",
+      "pos": "V"
+    },
+    "L5-0813": {
+      "word": "吓",
+      "pinyin": "xià",
+      "level": "5",
+      "pos": "V"
+    },
+    "L5-0151": {
+      "word": "答",
+      "pinyin": "dá",
+      "level": "5",
+      "pos": "V"
+    },
+    "L5-0487": {
+      "word": "逻辑",
+      "pinyin": "luójí",
+      "level": "5",
+      "pos": "N"
+    },
+    "L5-0436": {
+      "word": "咳",
+      "pinyin": "ké",
+      "level": "5",
+      "pos": "V"
+    },
+    "L5-0482": {
+      "word": "令",
+      "pinyin": "lìng",
+      "level": "5",
+      "pos": "V"
+    },
+    "L5-0552": {
+      "word": "匹",
+      "pinyin": "pǐ",
+      "level": "5",
+      "pos": "M"
+    },
+    "L5-0687": {
+      "word": "拾",
+      "pinyin": "shí",
+      "level": "5",
+      "pos": "V"
+    }
+  },
+  "2025": {
+    "147": {
+      "word": "你好",
+      "pinyin": "nǐ hǎo",
+      "level": "1",
+      "pos": ""
+    },
+    "417": {
+      "word": "妻子",
+      "pinyin": "qīzi",
+      "level": "2",
+      "pos": "名"
+    },
+    "8440": {
+      "word": "烹饪",
+      "pinyin": "pēngrèn",
+      "level": "7-9",
+      "pos": "动"
+    },
+    "825": {
+      "word": "勺子",
+      "pinyin": "sháozi",
+      "level": "3",
+      "pos": "名"
+    },
+    "10155": {
+      "word": "咽",
+      "pinyin": "yàn",
+      "level": "7-9",
+      "pos": "动"
+    },
+    "1772": {
+      "word": "味",
+      "pinyin": "wèi",
+      "level": "4",
+      "pos": "名"
+    },
+    "1773": {
+      "word": "味道",
+      "pinyin": "wèidào",
+      "level": "4",
+      "pos": "名"
+    },
+    "471": {
+      "word": "一会儿",
+      "pinyin": "yíhuìr",
+      "level": "2",
+      "pos": "数量、（副）"
+    },
+    "766": {
+      "word": "马上",
+      "pinyin": "mǎshàng",
+      "level": "3",
+      "pos": "副"
+    },
+    "350": {
+      "word": "过去",
+      "pinyin": "guòqù",
+      "level": "2",
+      "pos": "动"
+    },
+    "175": {
+      "word": "上",
+      "pinyin": "shàng",
+      "level": "1",
+      "pos": "名、动"
+    },
+    "591": {
+      "word": "地方",
+      "pinyin": "dìfang",
+      "level": "3",
+      "pos": "名"
+    },
+    "413": {
+      "word": "旁边",
+      "pinyin": "pángbiān",
+      "level": "2",
+      "pos": "名"
+    },
+    "877": {
+      "word": "卫生间",
+      "pinyin": "wèishēngjiān",
+      "level": "3",
+      "pos": "名"
+    },
+    "1970": {
+      "word": "转",
+      "pinyin": "zhuǎn",
+      "level": "4",
+      "pos": "动"
+    },
+    "414": {
+      "word": "跑",
+      "pinyin": "pǎo",
+      "level": "2",
+      "pos": "动"
+    },
+    "361": {
+      "word": "回来",
+      "pinyin": "huílái",
+      "level": "2",
+      "pos": "动"
+    },
+    "282": {
+      "word": "这里",
+      "pinyin": "zhèlǐ",
+      "level": "1",
+      "pos": "代"
+    },
+    "280": {
+      "word": "这边",
+      "pinyin": "zhèbiān",
+      "level": "1",
+      "pos": "代"
+    },
+    "2179": {
+      "word": "处",
+      "pinyin": "chǔ",
+      "level": "5",
+      "pos": "动"
+    },
+    "1628": {
+      "word": "森林",
+      "pinyin": "sēnlín",
+      "level": "4",
+      "pos": "名"
+    },
+    "599": {
+      "word": "东方",
+      "pinyin": "dōngfāng",
+      "level": "3",
+      "pos": "名"
+    },
+    "882": {
+      "word": "西方",
+      "pinyin": "xīfāng",
+      "level": "3",
+      "pos": "名"
+    },
+    "776": {
+      "word": "南方",
+      "pinyin": "nánfāng",
+      "level": "3",
+      "pos": "名"
+    },
+    "518": {
+      "word": "北方",
+      "pinyin": "běifāng",
+      "level": "3",
+      "pos": "名"
+    },
+    "157": {
+      "word": "便宜",
+      "pinyin": "piányi",
+      "level": "1",
+      "pos": "形"
+    },
+    "47": {
+      "word": "多少",
+      "pinyin": "duōshao",
+      "level": "1",
+      "pos": "代"
+    },
+    "449": {
+      "word": "万",
+      "pinyin": "wàn",
+      "level": "2",
+      "pos": "数"
+    },
+    "704": {
+      "word": "角",
+      "pinyin": "jiǎo",
+      "level": "3",
+      "pos": "量"
+    },
+    "3479": {
+      "word": "折扣",
+      "pinyin": "zhékòu",
+      "level": "5",
+      "pos": "名"
+    },
+    "303": {
+      "word": "白色",
+      "pinyin": "báisè",
+      "level": "2",
+      "pos": "名"
+    },
+    "1751": {
+      "word": "头痛",
+      "pinyin": "tóutòng",
+      "level": "4",
+      "pos": "形"
+    },
+    "1686": {
+      "word": "受伤",
+      "pinyin": "shòushāng",
+      "level": "4",
+      "pos": "动"
+    },
+    "698": {
+      "word": "检查",
+      "pinyin": "jiǎnchá",
+      "level": "3",
+      "pos": "动"
+    },
+    "6002": {
+      "word": "处方",
+      "pinyin": "chǔfāng",
+      "level": "7-9",
+      "pos": "动、名"
+    },
+    "2488": {
+      "word": "呼吸",
+      "pinyin": "hūxī",
+      "level": "5",
+      "pos": "动"
+    },
+    "2036": {
+      "word": "背",
+      "pinyin": "bèi",
+      "level": "5",
+      "pos": "名、动、形"
+    },
+    "5080": {
+      "word": "胸",
+      "pinyin": "xiōng",
+      "level": "6",
+      "pos": "名"
+    },
+    "843": {
+      "word": "数学",
+      "pinyin": "shùxué",
+      "level": "3",
+      "pos": "名"
+    },
+    "570": {
+      "word": "聪明",
+      "pinyin": "cōngmíng",
+      "level": "3",
+      "pos": "形"
+    },
+    "3310": {
+      "word": "学科",
+      "pinyin": "xuékē",
+      "level": "5",
+      "pos": "名"
+    },
+    "1920": {
+      "word": "责任",
+      "pinyin": "zérèn",
+      "level": "4",
+      "pos": "名"
+    },
+    "1868": {
+      "word": "意见",
+      "pinyin": "yìjiàn",
+      "level": "4",
+      "pos": "名"
+    },
+    "411": {
+      "word": "鸟",
+      "pinyin": "niǎo",
+      "level": "2",
+      "pos": "名"
+    },
+    "4428": {
+      "word": "雷",
+      "pinyin": "léi",
+      "level": "6",
+      "pos": "名"
+    },
+    "1826": {
+      "word": "星星",
+      "pinyin": "xīngxing",
+      "level": "4",
+      "pos": "名"
+    },
+    "959": {
+      "word": "月亮",
+      "pinyin": "yuèliang",
+      "level": "3",
+      "pos": "名"
+    },
+    "849": {
+      "word": "太阳",
+      "pinyin": "tàiyáng",
+      "level": "3",
+      "pos": "名"
+    },
+    "5229": {
+      "word": "月光",
+      "pinyin": "yuèguāng",
+      "level": "6",
+      "pos": "名"
+    },
+    "2867": {
+      "word": "浅",
+      "pinyin": "qiǎn",
+      "level": "5",
+      "pos": "形"
+    },
+    "2019": {
+      "word": "薄",
+      "pinyin": "báo",
+      "level": "5",
+      "pos": "形"
+    },
+    "214": {
+      "word": "玩",
+      "pinyin": "wán",
+      "level": "1",
+      "pos": "动"
+    },
+    "8763": {
+      "word": "拳击",
+      "pinyin": "quánjī",
+      "level": "7-9",
+      "pos": "名"
+    },
+    "5042": {
+      "word": "象棋",
+      "pinyin": "xiàngqí",
+      "level": "6",
+      "pos": "名"
+    },
+    "8087": {
+      "word": "露营",
+      "pinyin": "lùyíng",
+      "level": "7-9",
+      "pos": "动"
+    },
+    "8464": {
+      "word": "偏爱",
+      "pinyin": "piān’ài",
+      "level": "7-9",
+      "pos": "动"
+    },
+    "5917": {
+      "word": "迟钝",
+      "pinyin": "chídùn",
+      "level": "7-9",
+      "pos": "形"
+    }
+  }
+}

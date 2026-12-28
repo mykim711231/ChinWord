@@ -8,6 +8,9 @@ export type VocabEntry = {
   meaning: string;
   hanjaBreakdown: HanjaPart[];
   hskLevel: number;
+  hsk2021Reviewed?: boolean;
+  hsk2025Level?: string;
+  hskUnverified?: boolean;
 };
 
 export type CharBreakdown = { char: string; pinyin: string; meaning: string };

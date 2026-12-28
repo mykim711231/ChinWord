@@ -492,18 +492,26 @@ function VocabEntrySection({
       {/* 한자 풀이 + HSK 등급 + 필순 자세히
           인라인 필순(InlineStrokes)은 전용 페이지(/strokes/:id)와 중복이라 제거,
           헤더 우측의 "필순 자세히" 링크로만 진입한다. */}
-      {full && (entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || hasHanzi) ? (
+      {full && (entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || entry.hsk2025Level || entry.hskUnverified || hasHanzi) ? (
         <div className="mt-4 text-sm">
           <div className="mb-1 flex items-baseline justify-between gap-x-2">
             <div className="flex items-baseline flex-wrap gap-x-2">
-              {entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 ? (
+              {entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || entry.hsk2025Level || entry.hskUnverified ? (
                 <>
                   <span className="font-semibold">한자 풀이</span>
+                  {entry.hskUnverified ? (
+                    <span className="text-xs text-[var(--text-muted)]">HSK 2021·2025 등급 미확인</span>
+                  ) : null}
+                  {entry.hsk2025Level ? (
+                    <span className="text-xs text-[var(--text-muted)]">
+                      HSK 2025 등급: {entry.hsk2025Level}급
+                    </span>
+                  ) : null}
                   {entry.hskLevel > 0 ? (
                     <>
                       <span className="text-muted">/</span>
                       <span className="text-xs text-muted">
-                        HSK 등급: {entry.hskLevel === 7 ? "7~9급" : `${entry.hskLevel}급`}
+                        {entry.hsk2021Reviewed ? "HSK 2021 등급" : "HSK 등급"}: {entry.hskLevel === 7 ? "7~9급" : `${entry.hskLevel}급`}
                       </span>
                     </>
                   ) : null}
