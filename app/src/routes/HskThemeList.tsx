@@ -503,7 +503,7 @@ function VocabEntrySection({
                     <>
                       <span className="text-muted">/</span>
                       <span className="text-xs text-muted">
-                        HSK 등급: {entry.hskLevel}급
+                        HSK 등급: {entry.hskLevel === 7 ? "7~9급" : `${entry.hskLevel}급`}
                       </span>
                     </>
                   ) : null}

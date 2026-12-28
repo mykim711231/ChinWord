@@ -79,6 +79,12 @@ function extractHskId(block: string): string {
   return m ? m[1] : "";
 }
 
+// 학습 기록용 id는 유지하고, 별도로 기록한 HSK 출처의 표제어와 등급을 검사한다.
+const hskSource = new Map(
+  (JSON.parse(readFileSync(join(APP_ROOT, "src", "data", "hsk-words.json"), "utf8")) as
+    { id: string; word: string; hskLevel: number }[]).map((entry) => [entry.id, entry]),
+);
+
 /** hsk-themes/Basic, Mid 파일 파싱 → HskThemeVocabGroup */
 function parseHskThemeVocabFile(
   filePath: string,
@@ -123,6 +129,13 @@ function parseHskThemeVocabFile(
     // hsk-themes 파일은 <!-- id: hsk_N_NNNN --> 을 포함
     const hskId = extractHskId(block);
     const entryId = hskId || `${id}_${String(header.num).padStart(2, "0")}`;
+    const ref = block.match(/<!--\s*hsk-ref:\s*(\S+)\s*-->/)?.[1];
+    if (ref && ref !== "unverified") {
+      const source = hskSource.get(ref);
+      if (!source || source.word !== header.word || source.hskLevel !== hskLevel) {
+        throw new Error(`HSK source mismatch: ${filePath} / ${header.word} / ${ref}`);
+      }
+    }
 
     entries.push({
       id: entryId,
