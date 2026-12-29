@@ -335,13 +335,29 @@ export default function HskThemeList() {
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <section className="mt-3 rounded-btn border border-divider bg-surface p-3" aria-label="전체 듣기">
+            <h2 className="text-sm font-semibold">전체 듣기</h2>
+            <p className="mt-1 text-xs text-muted">이 테마의 단어를 처음부터 차례대로 들어요.</p>
+            <label className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={includeExamples}
+                disabled={playing || learn !== null}
+                onChange={(event) => setIncludeExamples(event.target.checked)}
+                className="h-4 w-4 accent-primary"
+              />
+              단어 뒤에 예문도 듣기
+            </label>
+            <p className="text-xs text-muted">
+              {includeExamples ? "단어 → 예문 → 다음 단어" : "단어 → 다음 단어"}
+              {includeExamples ? " · 예문이 없으면 단어만 읽어요." : null}
+            </p>
             <button
               type="button"
               onClick={playAll}
               disabled={learn !== null}
               aria-pressed={playing}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary text-primary text-sm font-semibold px-3 py-1.5 disabled:opacity-40"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary text-primary text-sm font-semibold px-4 py-2 disabled:opacity-40"
             >
               {playing ? (
                 <Square size={14} aria-hidden />
@@ -350,33 +366,7 @@ export default function HskThemeList() {
               )}
               {playing ? "멈추기" : "단어 전체 듣기"}
             </button>
-            <button
-              type="button"
-              onClick={playLearning}
-              disabled={playing}
-              aria-pressed={learn !== null}
-              aria-describedby="learning-listening-guide"
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary text-primary text-sm font-semibold px-3 py-1.5 disabled:opacity-40"
-            >
-              {learn ? (
-                <Square size={14} aria-hidden />
-              ) : (
-                <Repeat size={14} aria-hidden />
-              )}
-              {learn ? "학습 듣기 멈추기" : "단어 학습 듣기"}
-            </button>
-          </div>
-          <label className="mt-2 inline-flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={includeExamples}
-              disabled={playing || learn !== null}
-              onChange={(event) => setIncludeExamples(event.target.checked)}
-              className="h-4 w-4 accent-primary"
-            />
-            전체 듣기에 예문도 포함
-          </label>
-          <p className="mt-1 text-xs text-muted">예문이 없으면 단어만 읽어요. 학습 듣기 5회에는 적용하지 않아요.</p>
+          </section>
           <div className="mt-3 rounded-btn border border-divider bg-surface p-3">
             <fieldset disabled={learn !== null}>
               <legend className="px-1 text-sm font-semibold">어떻게 연습할까요?</legend>
@@ -424,6 +414,16 @@ export default function HskThemeList() {
                 {learn.progress} · {learn.label} · {learn.index + 1}/{group.entries.length}단어
               </p>
             ) : null}
+            <button
+              type="button"
+              onClick={playLearning}
+              disabled={playing}
+              aria-pressed={learn !== null}
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-40"
+            >
+              {learn ? <Square size={14} aria-hidden /> : <Repeat size={14} aria-hidden />}
+              {learn ? "학습 듣기 멈추기" : "단어 학습 듣기"}
+            </button>
           </div>
           {learnDone ? (
             <p role="status" className="mt-2 text-sm text-primary">
