@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { lazyWithRecovery as lazy } from "@/lib/lazyRoute";
 import { HashRouter, Navigate, Route, Routes, useParams, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";

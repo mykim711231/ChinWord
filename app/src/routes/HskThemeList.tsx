@@ -59,6 +59,8 @@ export default function HskThemeList() {
   const gap = useSettings((s) => s.ttsGapMs);
   const readKorean = useSettings((s) => s.readKorean);
   const koreanRate = useSettings((s) => s.koreanRate);
+  const includeExamples = useSettings((s) => s.themeIncludeExamples);
+  const setIncludeExamples = useSettings((s) => s.setThemeIncludeExamples);
 
   // 5회 학습 듣기 상태 (index: 현재 단어, pass: 현재 회차)
   const [learn, setLearn] = useState<LearnStep | null>(null);
@@ -76,6 +78,7 @@ export default function HskThemeList() {
   const slowStart = useSettings((s) => s.slowStart);
   // 단어 전체 듣기 중 현재 단어 인덱스 (자동 스크롤·강조용)
   const [playIndex, setPlayIndex] = useState<number | null>(null);
+  const [examplePlayIndex, setExamplePlayIndex] = useState<number | null>(null);
 
   useEffect(() => () => { abortRef.current?.abort(); cancelSpeak(); }, []);
   useEffect(() => onPlaybackExit(() => {
@@ -84,6 +87,8 @@ export default function HskThemeList() {
     abortRef.current = null;
     cancelSpeak();
     setPlaying(false);
+    setPlayIndex(null);
+    setExamplePlayIndex(null);
     setLearn(null);
   }), []);
 
@@ -94,6 +99,7 @@ export default function HskThemeList() {
     cancelSpeak();
     setPlaying(false);
     setPlayIndex(null);
+    setExamplePlayIndex(null);
     setLearn(null);
     setLearnDone(false);
   }, [groupId]);
@@ -128,6 +134,7 @@ export default function HskThemeList() {
     cancelSpeak();
     setPlaying(false);
     setPlayIndex(null);
+    setExamplePlayIndex(null);
     setLearn(null);
   }
 
@@ -230,9 +237,19 @@ export default function HskThemeList() {
     const offset = checkpoint.current?.type === "all" ? checkpoint.current.index : 0;
     checkpoint.current = null;
     setFilter("");
-    // 단어(중국어) 재생 후 한국어 뜻까지 읽어 주어 듣기만으로 의미 학습 가능.
+    // 예문을 선택하면 단어와 예문을 순서대로 읽고, 한국어 뜻은 단어 기준으로 읽는다.
+    const items = group.entries.slice(offset).flatMap((entry, i) => {
+      const index = offset + i;
+      const example = includeExamples ? entry.example?.zh.trim() : "";
+      return example
+        ? [
+            { zh: entry.word || entry.pinyin, ko: undefined, index, example: false },
+            { zh: example, ko: entry.meaning, index, example: true },
+          ]
+        : [{ zh: entry.word || entry.pinyin, ko: entry.meaning, index, example: false }];
+    });
     await speakSequenceWithKorean(
-      group.entries.slice(offset).map((e) => ({ zh: e.word || e.pinyin, ko: e.meaning })),
+      items,
       {
         rate: ttsRate,
         koRate: koreanRate,
@@ -240,8 +257,10 @@ export default function HskThemeList() {
         gapMs: gap,
         signal: ac.signal,
         onItem: (i) => {
-          checkpoint.current = { type: "all", index: offset + i };
-          setPlayIndex(offset + i);
+          const item = items[i];
+          checkpoint.current = { type: "all", index: item.index };
+          setPlayIndex(item.index);
+          setExamplePlayIndex(item.example ? item.index : null);
         },
       },
     );
@@ -250,6 +269,7 @@ export default function HskThemeList() {
       checkpoint.current = null;
       setPlaying(false);
       setPlayIndex(null);
+      setExamplePlayIndex(null);
     }
   }
 
@@ -341,6 +361,17 @@ export default function HskThemeList() {
               {learn ? "학습 듣기 멈추기" : "단어 학습 듣기"}
             </button>
           </div>
+          <label className="mt-2 inline-flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={includeExamples}
+              disabled={playing || learn !== null}
+              onChange={(event) => setIncludeExamples(event.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            전체 듣기에 예문도 포함
+          </label>
+          <p className="mt-1 text-xs text-muted">예문이 없으면 단어만 읽어요. 학습 듣기 5회에는 적용하지 않아요.</p>
           <div className="mt-3 rounded-btn border border-divider bg-surface p-3">
             <label htmlFor="theme-learn-mode" className="mb-1 block text-xs text-muted">학습 방식</label>
             <select
@@ -399,6 +430,7 @@ export default function HskThemeList() {
                   active={
                     group.entries[learn ? learn.index : playIndex ?? -1]?.id === e.id
                   }
+                  examplePlaying={examplePlayIndex !== null && group.entries[examplePlayIndex]?.id === e.id}
                 />
               </li>
             ))}
@@ -421,12 +453,14 @@ function VocabEntrySection({
   ordinal,
   display,
   active,
+  examplePlaying,
 }: {
   entry: VocabEntry;
   ordinal: number;
   /** 5회 학습 듣기 중 회차별 표시 설정 (없으면 모두 표시). */
   display?: CaptionDisplay;
   active?: boolean;
+  examplePlaying?: boolean;
 }) {
   const showZh = display?.showZh ?? true;
   const showPinyin = display?.showPinyin ?? true;
@@ -524,7 +558,7 @@ function VocabEntrySection({
           ) : null}
         </div>
       ) : null}
-      {full && entry.example ? <WordListExample example={entry.example} word={entry.word} /> : null}
+      {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
     </section>
   );
 }

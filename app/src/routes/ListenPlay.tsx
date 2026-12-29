@@ -14,6 +14,7 @@ import {
   Shuffle,
 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { PinyinSentence } from "@/components/PinyinSentence";
 import { buildListenQueue, lessonTitleFor } from "@/lib/content";
 import { useDeckFilter } from "@/lib/deck-filter";
 import { splitPinyin } from "@/lib/pinyin";
@@ -413,8 +414,8 @@ export default function ListenPlay(): JSX.Element {
             {contentMode !== "word" && current?.example?.zh?.trim() ? (
               <div className={contentMode === "word-example" ? "mt-4 border-t border-divider pt-4" : "mt-2"}>
                 {contentMode === "word-example" ? <div className="mb-2 text-xs text-muted">예문</div> : null}
-                {display.hanzi ? <div lang="zh-Hans" className="hanzi-text text-2xl">{current.example.zh}</div> : null}
-                {display.pinyin ? <div lang="zh-Latn-pinyin" className="pinyin-text mt-1 text-base text-fg/80">{current.example.pinyin}</div> : null}
+                <PinyinSentence zh={current.example.zh} pinyin={current.example.pinyin}
+                  showHanzi={display.hanzi} showPinyin={display.pinyin} />
                 {display.korean ? <div className="mt-2 text-base text-fg/80">{current.example.ko}</div> : null}
               </div>
             ) : null}

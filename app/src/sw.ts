@@ -128,10 +128,9 @@ async function installPhase(): Promise<void> {
   const prev = await cache.match("hash");
   const prevHash = prev ? await prev.text() : null;
   if (prevHash === BUILD_HASH) isSameVersion = true;
-  await cache.put("hash", new Response(BUILD_HASH));
-
   if (!isSameVersion) {
     await precacheAll();
+    await cache.put("hash", new Response(BUILD_HASH));
   } else {
     // 동일 버전 → precache 생략, installed 메시지만 전송.
     await postProgress("installed", 0, 0);
@@ -143,6 +142,7 @@ async function precacheAll(): Promise<void> {
   const total = entries.length;
   let completed = 0;
   let failed = 0;
+  let criticalFailed = 0;
 
   await postProgress("downloading", 0, total);
   if (total === 0) {
@@ -165,9 +165,11 @@ async function precacheAll(): Promise<void> {
           await cache.put(cacheKey, res.clone());
         } else {
           failed++;
+          if (/\.(?:js|html)$/.test(absPath)) criticalFailed++;
         }
       } catch {
         failed++;
+        if (/\.(?:js|html)$/.test(absPath)) criticalFailed++;
       }
       completed++;
       const phase: ProgressPhase =
@@ -182,9 +184,9 @@ async function precacheAll(): Promise<void> {
   );
   await Promise.all(workers);
 
-  if (failed === total) {
+  if (failed === total || criticalFailed > 0) {
     await postProgress("error", completed, total);
-    throw new Error(`precache failed: 0/${total} entries cached`);
+    throw new Error(`precache failed: ${failed}/${total} entries, ${criticalFailed} critical`);
   }
   await postProgress("installed", completed, total);
 }

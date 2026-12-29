@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
+import { isChunkLoadError, recoverRouteChunk } from "@/lib/lazyRoute";
 
 type State = { error: Error | null };
 
@@ -29,7 +30,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
             </div>
             <h1 className="text-xl font-semibold mb-2">화면을 표시할 수 없습니다</h1>
             <p className="text-sm text-muted mb-4">
-              일시적인 오류가 발생했습니다. 새로고침 또는 홈으로 이동해 보세요.
+              {isChunkLoadError(this.state.error)
+                ? "화면 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요."
+                : "일시적인 오류가 발생했습니다. 새로고침 또는 홈으로 이동해 보세요."}
             </p>
             <details className="text-left text-xs text-muted bg-surface border border-divider rounded-card p-3 mb-4">
               <summary className="cursor-pointer">오류 상세</summary>
@@ -38,7 +41,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
               </pre>
             </details>
             <div className="flex gap-2 justify-center">
-              <button type="button" className="btn-primary text-sm" onClick={() => location.reload()}>
+              <button type="button" className="btn-primary text-sm" onClick={() => {
+                if (isChunkLoadError(this.state.error)) void recoverRouteChunk(true);
+                else location.reload();
+              }}>
                 새로고침
               </button>
               <button
