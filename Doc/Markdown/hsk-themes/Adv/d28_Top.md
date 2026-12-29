@@ -1559,7 +1559,7 @@
 ### 2798. 至此 / zhì cǐ / [부사] / 여기까지
 
 - 예문: 讨论到此，事情至此终于有了结果。
-  - 병음: Tǎo lùn dào cǐ， shì qíng zhì cǐ zhōng yú yǒu liǎo jié guǒ。
+  - 병음: Tǎo lùn dào cǐ， shì qíng zhì cǐ zhōng yú yǒu le jié guǒ。
   - 한국어: 논의 끝에 이 일은 마침내 결론이 났어요.
 
 - 한자 풀이:

@@ -1073,7 +1073,7 @@
 ### 3467. 绷 / bēng / [동사] / 팽팽하게 하다
 
 - 예문: 等候结果时，他的神经绷得很紧。
-  - 병음: Děng hòu jié guǒ shí， tā de shén jīng bēng dé hěn jǐn。
+  - 병음: Děng hòu jié guǒ shí， tā de shén jīng bēng de hěn jǐn。
   - 한국어: 결과를 기다리는 동안 그는 몹시 긴장했어요.
 
 - 한자 풀이:

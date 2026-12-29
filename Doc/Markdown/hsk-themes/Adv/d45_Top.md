@@ -377,7 +377,7 @@
 ### 4424. 顺畅 / shùn chàng / [형용사] / 순조롭다
 
 - 예문: 今天的手续办得很顺畅。
-  - 병음: Jīn tiān de shǒu xù bàn dé hěn shùn chàng。
+  - 병음: Jīn tiān de shǒu xù bàn de hěn shùn chàng。
   - 한국어: 오늘은 절차가 아주 순조롭게 진행됐어요.
 
 - 한자 풀이:
@@ -1115,7 +1115,7 @@
 ### 4470. 官僚 / guān liáo / [명사] / 관료
 
 - 예문: 这部小说讽刺了当时的官僚。
-  - 병음: Zhè bù xiǎo shuō fěng cì liǎo dàng shí de guān liáo。
+  - 병음: Zhè bù xiǎo shuō fěng cì le dàng shí de guān liáo。
   - 한국어: 이 소설은 당시의 관료를 풍자했어요.
 
 - 한자 풀이:

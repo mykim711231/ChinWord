@@ -489,7 +489,7 @@
 ### 6533. 暴风骤雨 / bào fēng zhòu yǔ / [명사] / 폭풍우
 
 - 예문: 暴风骤雨过后，山路变得很滑。
-  - 병음: Bào fēng zhòu yǔ guò hòu， shān lù biàn dé hěn huá。
+  - 병음: Bào fēng zhòu yǔ guò hòu， shān lù biàn de hěn huá。
   - 한국어: 폭풍우가 지나간 뒤 산길이 미끄러워졌어요.
 
 - 한자 풀이:
@@ -504,7 +504,7 @@
 ### 6534. 瑞雪 / ruì xuě / [명사] / 상서로운 눈
 
 - 예문: 农民把冬天的瑞雪视为丰收的好兆头。
-  - 병음: Nóng mín bǎ dōng tiān de ruì xuě shì wèi fēng shōu de hǎo zhào tou。
+  - 병음: Nóng mín bǎ dōng tiān de ruì xuě shì wéi fēng shōu de hǎo zhào tou。
   - 한국어: 농부들은 겨울에 내린 좋은 눈을 풍년의 징조로 여겨요.
 
 - 한자 풀이:
@@ -564,7 +564,7 @@
 ### 6538. 潦草 / liáo cǎo / [형용사] / 조잡하다, 되는대로 하다
 
 - 예문: 他的字写得有点儿潦草。
-  - 병음: Tā de zì xiě dé yǒu diǎn ér liáo cǎo。
+  - 병음: Tā de zì xiě de yǒu diǎn ér liáo cǎo。
   - 한국어: 그의 글씨는 조금 되는대로 쓴 것 같아요.
 
 - 한자 풀이:

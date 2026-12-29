@@ -26,6 +26,9 @@ py -3.12 -m venv .venv-example-tts
 작업 수는 메모리와 CPU에 맞춰 조정한다. 기존 파일을 다시 합성하려면
 해당 파일과 매니페스트 항목을 확인한 뒤 별도로 제거해야 한다.
 
+`上了当`이 포함된 예문 한 건은 합성기의 읽기 오류를 보정하는 규칙을 사용한다.
+보정 음성을 다시 만들려면 생성 명령에 `--refresh-overrides`를 추가한다.
+
 ## 모델과 출처
 
 - Piper 1.9.3, 음성 모델 [cn_aishell3](https://huggingface.co/writeAPoemForYou/piper-voices-zh-AISHELL-3), 리비전 `be77d1b11c7bc242a6c897c513e1fd8f23aac0e3`. 모델 카드의 라이선스는 Apache 2.0이다.

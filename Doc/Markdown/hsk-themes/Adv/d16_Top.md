@@ -432,7 +432,7 @@
 ### 1528. 尽情 / jìn qíng / [부사] / 마음껏
 
 - 예문: 孩子们在草地上尽情地玩。
-  - 병음: Hái zi men zài cǎo dì shàng jìn qíng dì wán。
+  - 병음: Hái zi men zài cǎo dì shàng jìn qíng de wán。
   - 한국어: 아이들이 잔디밭에서 마음껏 놀아요.
 
 - 한자 풀이:

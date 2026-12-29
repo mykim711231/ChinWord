@@ -216,7 +216,7 @@
 ### 2414. 以至于 / yǐ zhì yú / [접속사] / ~에 이르다, ~할 정도로
 
 - 예문: 雨下得很大，以至于比赛不得不延期。
-  - 병음: Yǔ xià dé hěn dà， yǐ zhì yú bǐ sài bù dé bù yán qī。
+  - 병음: Yǔ xià de hěn dà， yǐ zhì yú bǐ sài bù dé bù yán qī。
   - 한국어: 비가 너무 많이 와서 경기를 연기해야 했어요.
 
 - 한자 풀이:
@@ -281,7 +281,7 @@
 ### 2418. 指南 / zhǐ nán / [명사] / 안내, 지침
 
 - 예문: 这本指南介绍了当地的交通。
-  - 병음: Zhè běn zhǐ nán jiè shào liǎo dàng dì de jiāo tōng。
+  - 병음: Zhè běn zhǐ nán jiè shào le dàng dì de jiāo tōng。
   - 한국어: 이 안내서는 현지 교통을 소개해요.
 
 - 한자 풀이:
@@ -328,7 +328,7 @@
 ### 2421. 澄清 / chéng qīng / [동사] / 맑게 하다, 해명하다
 
 - 예문: 公司发表声明，澄清了事实。
-  - 병음: Gōng sī fā biǎo shēng míng， chéng qīng liǎo shì shí。
+  - 병음: Gōng sī fā biǎo shēng míng， chéng qīng le shì shí。
   - 한국어: 회사는 성명을 내고 사실관계를 밝혔어요.
 
 - 한자 풀이:

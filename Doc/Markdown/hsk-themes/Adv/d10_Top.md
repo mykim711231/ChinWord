@@ -1041,7 +1041,7 @@
 ### 965. 指头 / zhǐ tou / [명사] / 손가락
 
 - 예문: 我的指头冻得有点儿红。
-  - 병음: Wǒ de zhǐ tou dòng dé yǒu diǎn ér hóng。
+  - 병음: Wǒ de zhǐ tou dòng de yǒu diǎn ér hóng。
   - 한국어: 손가락이 얼어서 조금 빨개졌어요.
 
 - 한자 풀이:

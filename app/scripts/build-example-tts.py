@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
@@ -26,6 +27,11 @@ HASHES = {
 TABLES = ("bopomofo_to_pinyin_wo_tune_dict.json", "char_bopomofo_dict.json",
           "bert-base-chinese_s2t_dict.txt")
 VOICE = None
+REFRESH_OVERRIDES = False
+G2P_OVERRIDES = {
+    # g2pW reads the aspect particle in 上了当 as liǎo in this sentence.
+    "骗子设下的圈套让他上了当。": ("了", "le5"),
+}
 
 
 def digest(path):
@@ -62,8 +68,9 @@ def prepare(root):
                     (g2pw / name).write_bytes(wheel.read(item))
 
 
-def init_worker(root):
-    global VOICE
+def init_worker(root, refresh_overrides=False):
+    global VOICE, REFRESH_OVERRIDES
+    REFRESH_OVERRIDES = refresh_overrides
     import onnxruntime as ort
     from piper_tts import PiperVoice
     from piper_tts.config import PiperConfig
@@ -78,6 +85,19 @@ def init_worker(root):
     config = PiperConfig.from_dict(json.loads((root / (MODEL + ".json")).read_text(encoding="utf-8")))
     VOICE = PiperVoice(session=session, config=config, espeak_data_dir=ESPEAK_DATA_DIR,
                        download_dir=root)
+    from piper_tts.phonemize_chinese import ChinesePhonemizer
+    phonemizer = ChinesePhonemizer(root / "g2pW")
+    original_g2p = phonemizer.g2p
+
+    def corrected_g2p(text):
+        result = original_g2p(text)
+        if text in G2P_OVERRIDES:
+            char, reading = G2P_OVERRIDES[text]
+            result[0][text.index(char)] = reading
+        return result
+
+    phonemizer.g2p = corrected_g2p
+    VOICE._chinese_phonemizer = phonemizer
 
 
 def render(text):
@@ -86,7 +106,9 @@ def render(text):
 
     name = hashlib.sha1(text.encode("utf-8")).hexdigest()[:12] + ".mp3"
     path = OUT / name
-    if path.exists() and path.stat().st_size > 500:
+    if path.exists() and path.stat().st_size > 500 and not (
+        REFRESH_OVERRIDES and text in G2P_OVERRIDES
+    ):
         return text, name, None
     try:
         encoder = lameenc.Encoder()
@@ -113,6 +135,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--refresh-overrides", action="store_true",
+                        help="Regenerate files with explicit pronunciation overrides")
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("--workers must be positive")
@@ -128,10 +152,17 @@ def main():
     def checkpoint():
         tmp = manifest_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, manifest_path)
+        for attempt in range(20):
+            try:
+                os.replace(tmp, manifest_path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.25 * (attempt + 1))
     errors = []
     with ProcessPoolExecutor(max_workers=args.workers, initializer=init_worker,
-                             initargs=(str(args.model_dir.resolve()),)) as pool:
+                             initargs=(str(args.model_dir.resolve()), args.refresh_overrides)) as pool:
         for i, (text, name, error) in enumerate(pool.map(render, sorted(texts), chunksize=4), 1):
             if error:
                 errors.append((text, error))

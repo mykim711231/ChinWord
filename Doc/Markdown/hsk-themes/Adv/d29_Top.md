@@ -69,7 +69,7 @@
 ### 2805. 流畅 / liú chàng / [형용사] / 유창하다
 
 - 예문: 她的中文说得很流畅。
-  - 병음: Tā de zhōng wén shuō dé hěn liú chàng。
+  - 병음: Tā de zhōng wén shuō de hěn liú chàng。
   - 한국어: 그녀는 중국어를 아주 유창하게 해요.
 
 - 한자 풀이:
@@ -159,7 +159,7 @@
 ### 2811. 过头 / guò tóu / [형용사] / 지나치다
 
 - 예문: 这件事做得有点儿过头了。
-  - 병음: Zhè jiàn shì zuò dé yǒu diǎn ér guò tóu le。
+  - 병음: Zhè jiàn shì zuò de yǒu diǎn ér guò tóu le。
   - 한국어: 이 일은 좀 지나치게 했어요.
 
 - 한자 풀이:

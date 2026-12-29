@@ -42,7 +42,7 @@
 ### 5803. 民俗 / mín sú / [명사] / 민속, 민간 풍속
 
 - 예문: 这本书介绍了当地的民俗。
-  - 병음: Zhè běn shū jiè shào liǎo dàng dì de mín sú。
+  - 병음: Zhè běn shū jiè shào le dàng dì de mín sú。
   - 한국어: 이 책은 현지 민속을 소개해요.
 
 - 한자 풀이:
@@ -1429,7 +1429,7 @@
 ### 5888. 猎犬 / liè quǎn / [명사] / 사냥개
 
 - 예문: 猎犬在主人身边安静地等着。
-  - 병음: Liè quǎn zài zhǔ rén shēn biān ān jìng dì děng zhe。
+  - 병음: Liè quǎn zài zhǔ rén shēn biān ān jìng de děng zhe。
   - 한국어: 사냥개가 주인 곁에서 조용히 기다려요.
 
 - 한자 풀이:

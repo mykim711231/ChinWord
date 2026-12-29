@@ -54,7 +54,7 @@
 ### 6104. 水稻 / shuǐ dào / [명사] / 벼
 
 - 예문: 这里的水稻长得很好。
-  - 병음: Zhè lǐ de shuǐ dào zhǎng dé hěn hǎo。
+  - 병음: Zhè lǐ de shuǐ dào zhǎng de hěn hǎo。
   - 한국어: 이곳의 벼는 잘 자라요.
 
 - 한자 풀이:
@@ -1389,7 +1389,7 @@
 ### 6193. 概况 / gài kuàng / [명사] / 개황
 
 - 예문: 报告先介绍了当地的概况。
-  - 병음: Bào gào xiān jiè shào liǎo dàng dì de gài kuàng。
+  - 병음: Bào gào xiān jiè shào le dàng dì de gài kuàng。
   - 한국어: 보고서는 먼저 현지 개황을 소개했어요.
 
 - 한자 풀이:

@@ -9,7 +9,7 @@
 ### 3201. 微妙 / wēi miào / [형용사] / 미묘하다
 
 - 예문: 两人的关系变得很微妙。
-  - 병음: Liǎng rén de guān xì biàn dé hěn wēi miào。
+  - 병음: Liǎng rén de guān xì biàn de hěn wēi miào。
   - 한국어: 두 사람의 관계가 아주 미묘해졌어요.
 
 - 한자 풀이:
@@ -57,7 +57,7 @@
 ### 3204. 皇上 / huáng shang / [명사] / 황제
 
 - 예문: 古装剧里大家称皇上为陛下。
-  - 병음: Gǔ zhuāng jù lǐ dà jiā chēng huáng shàng wèi bì xià。
+  - 병음: Gǔ zhuāng jù lǐ dà jiā chēng huáng shàng wéi bì xià。
   - 한국어: 사극에서는 사람들이 황제를 폐하라고 불러요.
 
 - 한자 풀이:
@@ -878,7 +878,7 @@
 ### 3255. 宗旨 / zōng zhǐ / [명사] / 취지, 목적
 
 - 예문: 这家机构以服务公众为宗旨。
-  - 병음: Zhè jiā jī gòu yǐ fú wù gōng zhòng wèi zōng zhǐ。
+  - 병음: Zhè jiā jī gòu yǐ fú wù gōng zhòng wéi zōng zhǐ。
   - 한국어: 이 기관은 공공에 봉사하는 것을 목적으로 해요.
 
 - 한자 풀이:

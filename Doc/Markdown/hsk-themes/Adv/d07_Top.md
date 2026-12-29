@@ -346,7 +346,7 @@
 ### 622. 政权 / zhèng quán / [명사] / 정권, 정치 권력
 
 - 예문: 这本书介绍了当地政权的历史。
-  - 병음: Zhè běn shū jiè shào liǎo dàng dì zhèng quán de lì shǐ。
+  - 병음: Zhè běn shū jiè shào le dàng dì zhèng quán de lì shǐ。
   - 한국어: 이 책은 현지 정권의 역사를 소개해요.
 
 - 한자 풀이:

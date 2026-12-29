@@ -1127,7 +1127,7 @@
 ### 1372. 清晰 / qīng xī / [형용사] / 맑다, 선명하다
 
 - 예문: 雨停后，远处的山看得很清晰。
-  - 병음: Yǔ tíng hòu， yuǎn chù de shān kàn dé hěn qīng xī。
+  - 병음: Yǔ tíng hòu， yuǎn chù de shān kàn de hěn qīng xī。
   - 한국어: 비가 그치자 먼 산이 선명하게 보여요.
 
 - 한자 풀이:

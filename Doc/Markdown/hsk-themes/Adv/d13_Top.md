@@ -459,7 +459,7 @@
 ### 1230. 武装 / wǔ zhuāng / [명사] / 무장, 군사 장비
 
 - 예문: 历史展介绍了当时的武装力量。
-  - 병음: Lì shǐ zhǎn jiè shào liǎo dàng shí de wǔ zhuāng lì liàng。
+  - 병음: Lì shǐ zhǎn jiè shào le dàng shí de wǔ zhuāng lì liàng。
   - 한국어: 역사 전시에서 당시의 무장 세력을 소개했어요.
 
 - 한자 풀이:

@@ -280,7 +280,7 @@
 ### 3618. 过瘾 / guò yǐn / [형용사] / 통쾌한, 만족스러운
 
 - 예문: 这场比赛看得真过瘾。
-  - 병음: Zhè chǎng bǐ sài kàn dé zhēn guò yǐn。
+  - 병음: Zhè chǎng bǐ sài kàn de zhēn guò yǐn。
   - 한국어: 이번 경기는 정말 신나게 봤어요.
 
 - 한자 풀이:
@@ -665,7 +665,7 @@
 ### 3642. 书写 / shū xiě / [동사] / 쓰다, 기록하다
 
 - 예문: 请在纸上清楚地书写姓名。
-  - 병음: Qǐng zài zhǐ shàng qīng chǔ dì shū xiě xìng míng。
+  - 병음: Qǐng zài zhǐ shàng qīng chǔ de shū xiě xìng míng。
   - 한국어: 종이에 이름을 또렷이 써 주세요.
 
 - 한자 풀이:
@@ -1225,7 +1225,7 @@
 ### 3677. 讲解 / jiǎng jiě / [동사] / 설명하다, 해설하다
 
 - 예문: 老师耐心地讲解了这道题。
-  - 병음: Lǎo shī nài xīn dì jiǎng jiě le zhè dào tí。
+  - 병음: Lǎo shī nài xīn de jiǎng jiě le zhè dào tí。
   - 한국어: 선생님이 이 문제를 차근차근 설명하셨어요.
 
 - 한자 풀이:
@@ -1449,7 +1449,7 @@
 ### 3691. 迫害 / pò hài / [명사] / 박해
 
 - 예문: 历史书介绍了当地居民曾遭受的迫害。
-  - 병음: Lì shǐ shū jiè shào liǎo dàng dì jū mín céng zāo shòu de pò hài。
+  - 병음: Lì shǐ shū jiè shào le dàng dì jū mín céng zāo shòu de pò hài。
   - 한국어: 역사책은 그 지역 주민들이 겪은 박해를 소개해요.
 
 - 한자 풀이:
