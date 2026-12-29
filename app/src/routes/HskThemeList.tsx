@@ -6,6 +6,7 @@ import { TopBar } from "@/components/TopBar";
 import { PageShell } from "@/components/PageShell";
 import { FavStar } from "@/components/FavStar";
 import { SpeakerButton } from "@/components/SpeakerButton";
+import { ExampleSentence } from "@/components/ExampleSentence";
 import { splitPinyin } from "@/lib/pinyin";
 import { speakSequenceWithKorean, speakAsync, cancelSpeak, unlock } from "@/lib/tts";
 import {
@@ -542,6 +543,7 @@ function VocabEntrySection({
           ) : null}
         </div>
       ) : null}
+      {full && entry.example ? <ExampleSentence example={entry.example} /> : null}
     </section>
   );
 }

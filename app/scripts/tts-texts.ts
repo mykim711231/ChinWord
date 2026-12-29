@@ -60,6 +60,7 @@ type VocabGroup = {
     meaning: string;
     hanjaBreakdown: { char: string; detail: string }[];
     hskLevel: number;
+    example?: { zh: string };
   }[];
 };
 
@@ -75,6 +76,7 @@ type IdiomGroup = {
     origin: string;
     charBreakdown: { char: string; pinyin: string; meaning: string }[];
     synonyms: string[];
+    example?: { zh: string };
   }[];
 };
 
@@ -160,6 +162,7 @@ export function collectAllTtsTexts(): Set<string> {
       if (!w) continue;
       set.add(w);
       addCharsOf(w, set);
+      if (e.example?.zh) set.add(e.example.zh.trim());
     }
   }
 
@@ -171,6 +174,7 @@ export function collectAllTtsTexts(): Set<string> {
         set.add(w);
         addCharsOf(w, set);
       }
+      if (e.example?.zh) set.add(e.example.zh.trim());
       const src = extractZhPrefix(e.sourceText ?? "");
       if (src) {
         set.add(src);

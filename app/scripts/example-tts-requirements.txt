@@ -1,0 +1,7 @@
+piper-tts==1.9.3
+lameenc==1.9.0
+unicode-rbnf==2.5.2
+transformers==4.57.6
+sentence-stream==1.4.0
+onnxruntime==1.32.0
+tokenizers==0.22.2

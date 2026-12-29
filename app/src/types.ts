@@ -1,4 +1,5 @@
 export type HanjaPart = { char: string; detail: string };
+export type ExampleSentence = { zh: string; pinyin: string; ko: string };
 
 export type VocabEntry = {
   id: string;
@@ -6,6 +7,7 @@ export type VocabEntry = {
   pinyin: string;
   pos: string;
   meaning: string;
+  example?: ExampleSentence;
   hanjaBreakdown: HanjaPart[];
   hskLevel: number;
   hsk2021Reviewed?: boolean;
@@ -21,6 +23,7 @@ export type IdiomEntry = {
   pinyin: string;
   pos: string;
   meaning: string;
+  example?: ExampleSentence;
   sourceText: string;
   origin: string;
   charBreakdown: CharBreakdown[];

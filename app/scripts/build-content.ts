@@ -11,6 +11,22 @@ const SRC_DIR = join(REPO_ROOT, "Doc", "Markdown");
 const OUT_DIR = join(APP_ROOT, "src", "data");
 
 type CharBreakdown = { char: string; pinyin: string; meaning: string };
+type ExampleSentence = { zh: string; pinyin: string; ko: string };
+
+function parseExample(block: string, word: string, filePath: string): ExampleSentence | undefined {
+  const lines = block.split(/\r?\n/);
+  const indices = lines.flatMap((line, i) => /^-\s*예문\s*:/.test(line) ? [i] : []);
+  if (!indices.length) return undefined;
+  const i = indices[0];
+  const zh = lines[i].replace(/^-\s*예문\s*:\s*/, "").trim();
+  const pinyin = lines[i + 1]?.match(/^\s{2,}-\s*병음\s*:\s*(.+)$/)?.[1]?.trim();
+  const ko = lines[i + 2]?.match(/^\s{2,}-\s*한국어\s*:\s*(.+)$/)?.[1]?.trim();
+  if (indices.length !== 1 || !zh.includes(word) || !pinyin || !ko ||
+      !/\p{Script=Han}/u.test(zh) || !/[가-힣]/.test(ko)) {
+    throw new Error(`Invalid example: ${filePath} / ${word}`);
+  }
+  return { zh, pinyin, ko };
+}
 
 type VocabEntry = {
   id: string;
@@ -18,6 +34,7 @@ type VocabEntry = {
   pinyin: string;
   pos: string;
   meaning: string;
+  example?: ExampleSentence;
   hanjaBreakdown: { char: string; detail: string }[];
   hskLevel: number;
 };
@@ -28,6 +45,7 @@ type IdiomEntry = {
   pinyin: string;
   pos: string;
   meaning: string;
+  example?: ExampleSentence;
   sourceText: string;
   origin: string;
   charBreakdown: CharBreakdown[];
@@ -176,6 +194,7 @@ function parseHskThemeVocabFile(
       pinyin: header.pinyin,
       pos: header.pos,
       meaning: header.meaning,
+      example: parseExample(block, header.word, filePath),
       hanjaBreakdown: hanja,
       hskLevel,
       ...(ref2021 ? { hsk2021Reviewed: true } : {}),
@@ -309,6 +328,7 @@ function parseHskThemeIdiomFile(filePath: string): HskThemeIdiomGroup {
       pinyin: header.pinyin,
       pos: header.pos,
       meaning: header.meaning,
+      example: parseExample(block, header.word, filePath),
       sourceText: "",      // hsk-themes idioms 는 "원문" 없음
       origin: description, // "의미" → origin 필드에 저장 (UI에서 "의미"로 표시)
       charBreakdown,
@@ -419,6 +439,7 @@ function ttsTierTextSet(
       for (const e of g.entries) {
         const w = e.word?.trim();
         if (w) { set.add(w); ttsAddCharsOf(w, set); }
+        if (e.example?.zh) set.add(e.example.zh);
         const src = ttsExtractZhPrefix(e.sourceText ?? "");
         if (src) { set.add(src); ttsAddCharsOf(src, set); }
         for (const cb of e.charBreakdown ?? []) {
@@ -439,6 +460,7 @@ function ttsTierTextSet(
         if (!w) continue;
         set.add(w);
         ttsAddCharsOf(w, set);
+        if (e.example?.zh) set.add(e.example.zh);
       }
     }
   }
