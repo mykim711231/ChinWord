@@ -9,10 +9,10 @@ import { useDeckFilter } from "@/lib/deck-filter";
 import { buildScopeOptions, scopeKey } from "@/lib/scope-options";
 import { useListen, type ListenContentMode } from "@/state/listen";
 
-const CONTENT_OPTIONS: { value: ListenContentMode; label: string }[] = [
-  { value: "word", label: "단어만" },
-  { value: "word-example", label: "단어 + 예문" },
-  { value: "example", label: "예문만" },
+const CONTENT_OPTIONS: { value: ListenContentMode; label: string; description: string }[] = [
+  { value: "word", label: "단어만 듣기", description: "단어를 듣고 다음 단어로 넘어가요." },
+  { value: "word-example", label: "단어와 예문 듣기", description: "단어를 들은 뒤 그 단어가 쓰인 문장을 들어요." },
+  { value: "example", label: "예문만 듣기", description: "단어는 건너뛰고 예문 문장만 들어요." },
 ];
 
 export default function Listen() {
@@ -37,6 +37,8 @@ export default function Listen() {
   const exampleCount = filtered.filter((e) => Boolean(e.example?.zh?.trim())).length;
   const count = contentMode === "example" ? exampleCount : filtered.length;
   const canStart = count > 0;
+  const sample = contentMode === "word" ? filtered[0] :
+    filtered.find((e) => Boolean(e.example?.zh?.trim())) ?? (contentMode === "word-example" ? filtered[0] : undefined);
 
   return (
     <PageShell>
@@ -80,23 +82,46 @@ export default function Listen() {
       </div>
 
       <section className="card mt-3">
-        <label htmlFor="listen-content" className="block text-xs text-muted mb-1">
-          학습 내용
-        </label>
-        <select
-          id="listen-content"
-          value={contentMode}
-          onChange={(e) => setContentMode(e.target.value as ListenContentMode)}
-          className="w-full rounded-btn border border-divider bg-surface px-3 py-2 text-sm"
-        >
-          {CONTENT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
-        </select>
-        <p className="mt-1 text-xs text-muted">
-          예문 있는 단어 {exampleCount}개 / {filtered.length}개
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">무엇을 들을까요?</legend>
+          <div className="space-y-2">
+            {CONTENT_OPTIONS.map((option) => {
+              const selected = contentMode === option.value;
+              const unavailable = option.value === "example" && exampleCount === 0;
+              return (
+                <label key={option.value} className={
+                  "flex items-start gap-3 rounded-btn border px-3 py-2.5 " +
+                  (selected ? "border-primary bg-primary-soft/40" : "border-divider bg-surface") +
+                  (unavailable ? " opacity-50" : " cursor-pointer")
+                }>
+                  <input
+                    type="radio" name="listen-content" value={option.value}
+                    checked={selected} disabled={unavailable}
+                    onChange={() => setContentMode(option.value)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                  />
+                  <span>
+                    <span className={"block text-sm font-semibold " + (selected ? "text-primary" : "text-fg")}>{option.label}</span>
+                    <span className="mt-0.5 block text-xs text-muted">{option.description}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        {sample ? (
+          <div className="mt-3 rounded-btn bg-divider/30 px-3 py-2 text-sm" aria-live="polite">
+            <div className="mb-1 text-xs text-muted">재생 예시</div>
+            <div lang="zh-Hans" className="hanzi-text break-words">
+              {contentMode === "word" ? sample.word : contentMode === "example" ? sample.example?.zh :
+                sample.example?.zh?.trim() ? `${sample.word} → ${sample.example.zh}` : sample.word}
+            </div>
+          </div>
+        ) : null}
+        <p className="mt-2 text-xs text-muted">
+          예문이 있는 카드 {exampleCount}개 / 전체 {filtered.length}개
           {contentMode === "word-example" ? " · 예문이 없으면 단어만 읽어요." : null}
-          {contentMode === "example" ? " · 예문이 있는 항목만 재생해요." : null}
+          {contentMode === "example" ? " · 예문이 없는 카드는 건너뛰어요." : null}
         </p>
       </section>
 
