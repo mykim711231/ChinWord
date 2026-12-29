@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
-import { cancelSpeak, speakAsync, unlock } from "@/lib/tts";
+import { speakAsync, unlock } from "@/lib/tts";
 import { useSettings } from "@/state/settings";
 
 /**
@@ -40,7 +40,6 @@ export function SpeakerButton({
   useEffect(() => {
     return () => {
       acRef.current?.abort();
-      cancelSpeak();
     };
   }, []);
 
@@ -49,7 +48,6 @@ export function SpeakerButton({
     // 재생 중 두 번째 클릭은 stop.
     if (speaking) {
       acRef.current?.abort();
-      cancelSpeak();
       setSpeaking(false);
       return;
     }
@@ -63,7 +61,10 @@ export function SpeakerButton({
       signal: ac.signal,
     }).finally(() => {
       // 새 AC 가 이미 시작됐다면 상태 덮어쓰지 않음 — race-safe.
-      if (acRef.current === ac) setSpeaking(false);
+      if (acRef.current === ac) {
+        acRef.current = null;
+        setSpeaking(false);
+      }
     });
   }
 

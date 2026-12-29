@@ -97,6 +97,7 @@ export function unlock(): void {
 // 비동기 분기(awaitVoices, audio.onerror 재시도 등)에서 자신이 시작된 epoch 와
 // 현재 epoch 를 비교, cancel/새 speak 이후라면 emit/fallback 을 건너뛴다.
 let speakEpoch = 0;
+const pendingSpeech = new Set<() => void>();
 
 // Chrome/Edge voice list warmup — 일부 Chromium 엔진은 `voiceschanged` 리스너가
 // 한 번이라도 붙어 있어야 이벤트가 발화된다.
@@ -341,6 +342,36 @@ export function cancelSpeak(): void {
   speakEpoch++;
   stopAudio();
   safeCancelSynth();
+  for (const finish of [...pendingSpeech]) finish();
+}
+
+/** Settle every queued caller even if the browser omits an end event. */
+function trackSpeech(
+  epoch: number, text: string, rate: number | undefined,
+  signal: AbortSignal | undefined, resolve: () => void,
+): () => void {
+  let done = false;
+  let timer: number | undefined;
+  const finish = (): void => {
+    if (done) return;
+    done = true;
+    if (timer !== undefined) window.clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+    pendingSpeech.delete(finish);
+    resolve();
+  };
+  const onAbort = (): void => {
+    if (epoch === speakEpoch) cancelSpeak();
+    finish();
+  };
+  pendingSpeech.add(finish);
+  signal?.addEventListener("abort", onAbort, { once: true });
+  const deadline = Math.min(180_000, Math.max(15_000, text.length * 1200 / Math.max(0.5, rate ?? 1) + 5000));
+  timer = window.setTimeout(() => {
+    if (epoch === speakEpoch) cancelSpeak();
+    finish();
+  }, deadline);
+  return finish;
 }
 
 /**
@@ -392,6 +423,7 @@ function speakSynth(
   u.onerror = finish;
   const armWatchdog = (): void => {
     watchdog = window.setTimeout(() => {
+      if (epoch !== speakEpoch) return;
       // onstart 없이 4초 경과 — silent fail 로 간주, 강제 종료.
       // safeCancelSynth() 호출 시 onerror 가 발화될 수 있으므로 finish 를
       // 먼저 호출해 idempotent 하게 처리.
@@ -427,9 +459,8 @@ export function speak(
   opts: { rate?: number; lang?: string; voiceMode?: VoiceMode } = {},
 ): void {
   if (!isTtsAvailable() || !text) return;
-  const epoch = ++speakEpoch;
-  stopAudio();
-  safeCancelSynth();
+  cancelSpeak();
+  const epoch = speakEpoch;
   // device 모드 — 매니페스트 우회, 기기 음성만 사용.
   if (resolveVoiceMode(opts.voiceMode) === "device") {
     speakSynth(text, opts, epoch);
@@ -468,19 +499,9 @@ export function speakAsync(
   if (opts.signal?.aborted) return Promise.resolve();
 
   return new Promise<void>((resolve) => {
-    const epoch = ++speakEpoch;
-    let done = false;
-    const finish = (): void => {
-      if (done) return;
-      done = true;
-      opts.signal?.removeEventListener("abort", onAbort);
-      resolve();
-    };
-    const onAbort = (): void => {
-      cancelSpeak();
-      finish();
-    };
-    opts.signal?.addEventListener("abort", onAbort, { once: true });
+    cancelSpeak();
+    const epoch = speakEpoch;
+    const finish = trackSpeech(epoch, text, opts.rate, opts.signal, resolve);
 
     // device 모드 — 매니페스트 우회, 기기 음성만 사용.
     if (resolveVoiceMode(opts.voiceMode) === "device") {
@@ -551,19 +572,9 @@ export function speakKoreanAsync(
   if (opts.signal?.aborted) return Promise.resolve();
 
   return new Promise<void>((resolve) => {
-    const epoch = ++speakEpoch;
-    let done = false;
-    const finish = (): void => {
-      if (done) return;
-      done = true;
-      opts.signal?.removeEventListener("abort", onAbort);
-      resolve();
-    };
-    const onAbort = (): void => {
-      cancelSpeak();
-      finish();
-    };
-    opts.signal?.addEventListener("abort", onAbort, { once: true });
+    cancelSpeak();
+    const epoch = speakEpoch;
+    const finish = trackSpeech(epoch, cleaned, opts.rate, opts.signal, resolve);
 
     safeCancelSynth();
     const u = new SpeechSynthesisUtterance(cleaned);
@@ -592,7 +603,11 @@ export function speakKoreanAsync(
     u.onstart = clearWd;
     u.onend = end;
     u.onerror = end;
-    watchdog = window.setTimeout(() => { end(); safeCancelSynth(); }, SPEAK_WATCHDOG_MS);
+    watchdog = window.setTimeout(() => {
+      if (epoch !== speakEpoch) { end(); return; }
+      end();
+      safeCancelSynth();
+    }, SPEAK_WATCHDOG_MS);
     window.speechSynthesis.speak(u);
   });
 }
