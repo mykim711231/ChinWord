@@ -35,6 +35,7 @@ export default function Search() {
       <input
         autoFocus
         type="search"
+        aria-label="한자, 병음, 한국어 뜻 검색"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="한자 · 병음 · 한국어 뜻"
@@ -46,6 +47,7 @@ export default function Search() {
           <button
             key={f}
             type="button"
+            aria-pressed={filter === f}
             onClick={() => setFilter(f)}
             className={
               "rounded-chip px-3 py-1 text-sm border whitespace-nowrap " +
@@ -58,6 +60,12 @@ export default function Search() {
           </button>
         ))}
       </div>
+
+      {debounced && results.length > 0 ? (
+        <p className="mt-3 text-sm text-muted" role="status">
+          검색 결과 {results.length}개 표시{results.length === 40 ? " · 최대 40개까지 표시해요" : ""}
+        </p>
+      ) : null}
 
       {debounced && results.length === 0 ? (
         <div className="text-center text-muted text-sm mt-8">

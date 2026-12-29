@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Home as HomeIcon,
   BookOpen,
@@ -55,7 +55,7 @@ export function BottomNav(): JSX.Element {
       className="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-divider pb-safe"
     >
       <ul className="mx-auto max-w-screen-sm grid grid-cols-6">
-        {items.map(({ to, label, icon: Icon, end, match, exclude }) => {
+        {items.map(({ to, label, icon: Icon, match, exclude }) => {
           const isActiveByPath =
             match.some((m) =>
               m === "/" ? loc.pathname === "/" : loc.pathname.startsWith(m),
@@ -63,13 +63,13 @@ export function BottomNav(): JSX.Element {
             !(exclude ?? []).some((x) => loc.pathname.startsWith(x));
           return (
             <li key={to}>
-              <NavLink
+              <Link
                 to={to}
-                end={end}
-                className={({ isActive }) =>
+                aria-current={isActiveByPath ? "page" : undefined}
+                className={
                   cn(
                     "relative flex flex-col items-center justify-center py-2 gap-0.5 min-h-[56px] text-[10px]",
-                    isActive || isActiveByPath
+                    isActiveByPath
                       ? "text-primary font-semibold"
                       : "text-muted",
                   )
@@ -77,7 +77,7 @@ export function BottomNav(): JSX.Element {
               >
                 <Icon size={18} aria-hidden />
                 <span>{label}</span>
-              </NavLink>
+              </Link>
             </li>
           );
         })}

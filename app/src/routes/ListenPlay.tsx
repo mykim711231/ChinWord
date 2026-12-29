@@ -292,8 +292,10 @@ export default function ListenPlay(): JSX.Element {
           </button>
         </div>
 
-        {/* 표시 + 재생 방식 토글 — 카드 상단 */}
-        <div className="mb-3 flex items-center justify-center gap-2 flex-wrap">
+        {/* 카드 표시와 반복은 필요할 때 펼쳐 조절한다. */}
+        <details className="mb-3 rounded-btn border border-divider bg-surface px-3 py-2">
+        <summary className="cursor-pointer text-sm font-medium">표시·반복 설정</summary>
+        <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
           {(["hanzi", "pinyin", "korean"] as const).map((k) => {
             const label = k === "hanzi" ? "한자" : k === "pinyin" ? "병음" : "한국어";
             const on = display[k];
@@ -338,6 +340,7 @@ export default function ListenPlay(): JSX.Element {
             <span>무작위</span>
           </button>
         </div>
+        </details>
 
         {finished ? (
           <div className="card text-center py-8 min-h-[220px] flex flex-col justify-center items-center gap-2">

@@ -59,7 +59,7 @@ function shuffleArray<T>(arr: T[]): T[] {
 export default function StrokesPlay(): JSX.Element {
   const navigate = useNavigate();
   const {
-    scope, area, display, intervalSec, strokeRepeats, loop, shuffle, deckFilter,
+    strokeScope: scope, strokeDeckFilter: deckFilter, display, intervalSec, strokeRepeats, loop, shuffle,
     setDisplay, setIntervalSec, setStrokeRepeats, setLoop, setShuffle,
   } = useListen();
   const ttsRate = useSettings((s) => s.ttsRate);
@@ -67,8 +67,8 @@ export default function StrokesPlay(): JSX.Element {
   const koreanRate = useSettings((s) => s.koreanRate);
 
   const scopeQueue = useMemo(
-    () => buildListenQueue({ scope, area }).filter((e) => hasHanzi(e.word)),
-    [scope, area],
+    () => buildListenQueue({ scope, area: { vocab: true, idiom: true } }).filter((e) => hasHanzi(e.word)),
+    [scope],
   );
   // 필순은 "모름" 필터를 노출하지 않으므로 영속된 unknown 은 전체로 취급.
   const rawQueue = useDeckFilter(

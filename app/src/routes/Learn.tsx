@@ -9,7 +9,7 @@ export default function Learn(): JSX.Element {
       <TopBar title="학습" />
 
       <p className="text-xs text-muted mt-1 mb-3 px-1">
-        영역·범위·표시를 정한 뒤 마라톤 모드로 학습합니다.
+        듣기, 한자 쓰기, 뜻 맞히기 중 연습할 방법을 선택하세요.
       </p>
 
       <Link
@@ -23,7 +23,7 @@ export default function Learn(): JSX.Element {
           <div className="text-left">
             <div className="font-semibold">이어듣기</div>
             <div className="text-xs text-muted mt-0.5">
-              카드를 순서대로 들려줍니다 · 카드 간격 + 반복
+              단어와 예문을 선택해 순서대로 들어요.
             </div>
           </div>
         </div>
@@ -41,7 +41,7 @@ export default function Learn(): JSX.Element {
           <div className="text-left">
             <div className="font-semibold">필순</div>
             <div className="text-xs text-muted mt-0.5">
-              한 글자를 N회 그린 뒤 다음 카드로 진행
+              한자 획순을 보며 반복해서 따라 써요.
             </div>
           </div>
         </div>
@@ -60,7 +60,7 @@ export default function Learn(): JSX.Element {
           <div className="text-left">
             <div className="font-semibold">플래시카드</div>
             <div className="text-xs text-muted mt-0.5">
-              단어·성어를 카드로 복습 · 권/과 단위 선택
+              답을 확인하고 알아요·몰라요로 복습해요.
             </div>
           </div>
         </div>

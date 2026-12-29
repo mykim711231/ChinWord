@@ -147,6 +147,7 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
         t &&
         (t.tagName === "INPUT" ||
           t.tagName === "TEXTAREA" ||
+          t.tagName === "SELECT" ||
           t.isContentEditable)
       )
         return;
@@ -154,6 +155,8 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
       if (q.length === 0 || c >= q.length) return;
 
       if (ev.key === " " || ev.code === "Space") {
+        // Let focused controls perform their native keyboard action.
+        if (t?.closest("button, a, [role='button']")) return;
         ev.preventDefault();
         if (!rv) setRevealed(true);
         else handleAnswer(true);

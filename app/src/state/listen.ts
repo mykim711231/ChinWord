@@ -26,6 +26,8 @@ export type ListenContentMode = "word" | "word-example" | "example";
 
 type State = {
   scope: ListenScope;
+  strokeScope: ListenScope;
+  strokeDeckFilter: DeckFilter;
   area: ListenArea;
   display: ListenDisplay;
   contentMode: ListenContentMode;
@@ -49,6 +51,8 @@ type State = {
 
 type Actions = {
   setScope: (v: ListenScope) => void;
+  setStrokeScope: (v: ListenScope) => void;
+  setStrokeDeckFilter: (v: DeckFilter) => void;
   setArea: (v: Partial<ListenArea>) => void;
   setDisplay: (v: Partial<ListenDisplay>) => void;
   setContentMode: (v: ListenContentMode) => void;
@@ -66,6 +70,8 @@ export const useListen = create<State & Actions>()(
   persist(
     (set) => ({
       scope: { kind: "all" },
+      strokeScope: { kind: "all" },
+      strokeDeckFilter: "all",
       area: { vocab: true, idiom: true },
       display: { hanzi: true, pinyin: true, korean: true },
       contentMode: "word",
@@ -78,6 +84,8 @@ export const useListen = create<State & Actions>()(
       shuffle: false,
       deckFilter: "all",
       setScope: (v) => set({ scope: v }),
+      setStrokeScope: (v) => set({ strokeScope: v }),
+      setStrokeDeckFilter: (v) => set({ strokeDeckFilter: v }),
       setArea: (v) => set((s) => ({ area: { ...s.area, ...v } })),
       setDisplay: (v) => set((s) => ({ display: { ...s.display, ...v } })),
       setContentMode: (v) => set({ contentMode: v }),
@@ -96,11 +104,13 @@ export const useListen = create<State & Actions>()(
     {
       name: "chinword/listen",
       storage: createIdbStorage(),
-      version: 4,
+      version: 5,
       migrate: (state) => {
         const s = (state ?? {}) as Partial<State>;
         return {
           ...s,
+          strokeScope: s.strokeScope ?? s.scope ?? { kind: "all" },
+          strokeDeckFilter: s.strokeDeckFilter ?? s.deckFilter ?? "all",
           strokeRepeats:
             typeof s.strokeRepeats === "number" ? s.strokeRepeats : 1,
           loop: typeof s.loop === "boolean" ? s.loop : false,

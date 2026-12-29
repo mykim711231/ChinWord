@@ -96,7 +96,7 @@ export function buildIdiomScopeOptions(): ScopeOption[] {
   const total = idioms.reduce((s, g) => s + g.entries.length, 0);
   const out: ScopeOption[] = [
     {
-      value: "all",
+      value: "tier-idiom",
       label: `전체 · ${total}개`,
       scope: { kind: "tier", tier: "idiom" },
     },

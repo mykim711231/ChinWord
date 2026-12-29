@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronDown, List } from "lucide-react";
 
@@ -20,9 +20,6 @@ export function ThemeListNav({
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    if (detailsRef.current) detailsRef.current.open = true;
-  }, []);
   const current = items.find((item) => item.id === currentId);
   if (!current) return null;
 

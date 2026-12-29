@@ -42,6 +42,11 @@ export default function VocabHub() {
     const s = useListen.getState();
     s.setScope({ kind: "all" });
     s.setArea({ vocab: true, idiom: false });
+    s.setDeckFilter("all");
+    s.setContentMode("word");
+    s.setShuffle(false);
+    s.setLoop(false);
+    s.setRepeats(1);
     navigate("/listen/play");
   }
 

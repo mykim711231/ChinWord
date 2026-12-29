@@ -139,7 +139,7 @@ function SegmentedButtons<T extends string>({
 
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="mt-5 mb-1 border-b border-divider pb-2">
+    <div id={`settings-${title}`} tabIndex={-1} className="mt-5 mb-1 scroll-mt-20 border-b border-divider pb-2">
       <h2 className="text-lg font-semibold">{title}</h2>
       {subtitle ? <p className="text-xs text-muted mt-0.5">{subtitle}</p> : null}
     </div>
@@ -317,6 +317,16 @@ export default function Settings() {
   return (
     <PageShell>
       <TopBar title="설정" />
+      <nav aria-label="설정 바로가기" className="mt-3 flex flex-wrap gap-2">
+        {[["화면", "화면"], ["학습", "학습"], ["음성", "음성 (TTS)"], ["데이터·앱", "앱 업데이트"]].map(([label, target]) => (
+          <button key={target} type="button" className="btn-ghost rounded-full border border-divider px-3 py-2 text-sm"
+            onClick={() => {
+              const section = document.getElementById(`settings-${target}`);
+              section?.scrollIntoView({ block: "start" });
+              section?.focus({ preventScroll: true });
+            }}>{label}</button>
+        ))}
+      </nav>
       <div className="space-y-3 mt-2">
         <SectionHeader title="화면" />
         {/* 화면 테마 — 5종을 한 줄 세그먼트로(SMCB 동일 유형). flex-1 로 균등

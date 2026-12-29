@@ -411,6 +411,7 @@ export default function HskThemeList() {
           <div className="mt-3">
             <input
               type="search"
+              aria-label="테마 내 검색"
               placeholder="테마 내 검색 (한자·병음·뜻)"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
@@ -442,6 +443,18 @@ export default function HskThemeList() {
               <li className="text-center text-muted py-6 text-sm">검색 결과 없음</li>
             ) : null}
           </ol>
+          {playing || learn ? (
+            <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-40 border-t border-divider bg-surface shadow-lg">
+              <div className="mx-auto flex max-w-screen-sm items-center justify-between gap-3 px-4 py-2">
+                <span className="text-sm font-medium" role="status">
+                  {learn ? "학습 듣기" : "전체 듣기"} · {(learn?.index ?? playIndex ?? 0) + 1}/{group.entries.length}
+                </span>
+                <button type="button" onClick={stopAll} className="btn-primary inline-flex items-center gap-2">
+                  <Square size={16} aria-hidden /> 멈추기
+                </button>
+              </div>
+            </div>
+          ) : null}
         </>
       )}
     </PageShell>
@@ -513,12 +526,12 @@ function VocabEntrySection({
           인라인 필순(InlineStrokes)은 전용 페이지(/strokes/:id)와 중복이라 제거,
           헤더 우측의 "필순 자세히" 링크로만 진입한다. */}
       {full && (entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || entry.hsk2025Level || entry.hskUnverified || hasHanzi) ? (
-        <div className="mt-4 text-sm">
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer font-semibold text-primary">한자 풀이 · 필순</summary>
           <div className="mb-1 flex items-baseline justify-between gap-x-2">
             <div className="flex items-baseline flex-wrap gap-x-2">
               {entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || entry.hsk2025Level || entry.hskUnverified ? (
                 <>
-                  <span className="font-semibold">한자 풀이</span>
                   {entry.hskUnverified ? (
                     <span className="text-xs text-[var(--text-muted)]">HSK 2021·2025 등급 미확인</span>
                   ) : null}
@@ -560,7 +573,7 @@ function VocabEntrySection({
               ))}
             </ul>
           ) : null}
-        </div>
+        </details>
       ) : null}
       {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
     </section>

@@ -56,6 +56,12 @@ export default function IdiomList() {
   function startLessonListen(id: string) {
     const s = useListen.getState();
     s.setScope({ kind: "theme", groupId: id });
+    s.setArea({ vocab: false, idiom: true });
+    s.setDeckFilter("all");
+    s.setContentMode("word");
+    s.setShuffle(false);
+    s.setLoop(false);
+    s.setRepeats(1);
     navigate("/listen/play");
   }
 
@@ -191,6 +197,11 @@ export default function IdiomList() {
     const s = useListen.getState();
     s.setScope({ kind: "tier", tier: "idiom" });
     s.setArea({ vocab: false, idiom: true });
+    s.setDeckFilter("all");
+    s.setContentMode("word");
+    s.setShuffle(false);
+    s.setLoop(false);
+    s.setRepeats(1);
     navigate("/listen/play");
   }
 

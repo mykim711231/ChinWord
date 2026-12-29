@@ -6,7 +6,8 @@ import { PageShell } from "@/components/PageShell";
 import { DeckFilterChips } from "@/components/DeckFilterChips";
 import { buildListenQueue } from "@/lib/content";
 import { useDeckFilter } from "@/lib/deck-filter";
-import { buildScopeOptions, scopeKey } from "@/lib/scope-options";
+import { buildScopeOptions } from "@/lib/scope-options";
+import { ScopeSelect } from "@/components/ScopeSelect";
 import { useListen } from "@/state/listen";
 
 const HANZI_RE = /\p{Script=Han}/u;
@@ -18,10 +19,10 @@ function hasHanzi(s: string): boolean {
 export default function Strokes(): JSX.Element {
   const navigate = useNavigate();
   const {
-    scope,
-    deckFilter,
-    setScope,
-    setDeckFilter,
+    strokeScope: scope,
+    strokeDeckFilter: deckFilter,
+    setStrokeScope: setScope,
+    setStrokeDeckFilter: setDeckFilter,
   } = useListen();
 
   const scopeOptions = useMemo(() => buildScopeOptions(), []);
@@ -52,21 +53,7 @@ export default function Strokes(): JSX.Element {
         <label htmlFor="strokes-scope" className="block text-xs text-muted mb-1">
           범위
         </label>
-        <select
-          id="strokes-scope"
-          value={scopeKey(scope)}
-          onChange={(e) => {
-            const opt = scopeOptions.find((o) => o.value === e.target.value);
-            if (opt) setScope(opt.scope);
-          }}
-          className="w-full rounded-btn border border-divider bg-surface px-3 py-2 text-sm"
-        >
-          {scopeOptions.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <ScopeSelect id="strokes-scope" value={scope} options={scopeOptions} onChange={setScope} />
       </section>
 
       {/* 학습 대상 필터 (전체 / 즐겨찾기 / 모름) */}

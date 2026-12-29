@@ -4,12 +4,12 @@ import { Play, Layers } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { PageShell } from "@/components/PageShell";
 import { DeckFilterChips } from "@/components/DeckFilterChips";
+import { ScopeSelect } from "@/components/ScopeSelect";
 import { buildListenQueue } from "@/lib/content";
 import { useDeckFilter } from "@/lib/deck-filter";
 import {
   buildScopeOptions,
   buildIdiomScopeOptions,
-  scopeKey,
 } from "@/lib/scope-options";
 import { useFlashcards } from "@/state/flashcards";
 
@@ -109,27 +109,13 @@ function FlashcardSetup({ area }: { area: AreaKind }): JSX.Element {
         <label htmlFor="fc-scope" className="block text-xs text-muted mb-1">
           범위
         </label>
-        <select
-          id="fc-scope"
-          value={scopeKey(scope)}
-          onChange={(e) => {
-            const opt = scopeOptions.find((o) => o.value === e.target.value);
-            if (opt) setScope(opt.scope);
-          }}
-          className="w-full rounded-btn border border-divider bg-surface px-3 py-2 text-sm"
-        >
-          {scopeOptions.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <ScopeSelect id="fc-scope" value={scope} options={scopeOptions} onChange={setScope} />
       </section>
 
       {/* 방향 */}
       <section className="card mt-3">
         <span className="block text-xs text-muted mb-1">출제 방향</span>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => setDirection("hanzi-first")}

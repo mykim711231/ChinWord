@@ -106,6 +106,7 @@ export default function Home() {
         </div>
       </section>
 
+      <h2 className="mb-2 text-base font-semibold">학습 메뉴</h2>
       <div className="grid grid-cols-2 gap-3">
         {cards.map((c) => {
           const Icon = c.icon;
