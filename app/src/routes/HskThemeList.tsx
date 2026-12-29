@@ -248,7 +248,8 @@ export default function HskThemeList() {
           ]
         : [{ zh: entry.word || entry.pinyin, ko: entry.meaning, index, example: false }];
     });
-    await speakSequenceWithKorean(
+    try {
+      await speakSequenceWithKorean(
       items,
       {
         rate: ttsRate,
@@ -263,13 +264,17 @@ export default function HskThemeList() {
           setExamplePlayIndex(item.example ? item.index : null);
         },
       },
-    );
-    if (abortRef.current === ac) {
-      abortRef.current = null;
-      checkpoint.current = null;
-      setPlaying(false);
-      setPlayIndex(null);
-      setExamplePlayIndex(null);
+      );
+    } catch (error) {
+      console.error("[ChinWord] 듣기 재생 오류", error);
+    } finally {
+      if (abortRef.current === ac) {
+        abortRef.current = null;
+        checkpoint.current = null;
+        setPlaying(false);
+        setPlayIndex(null);
+        setExamplePlayIndex(null);
+      }
     }
   }
 
@@ -291,7 +296,6 @@ export default function HskThemeList() {
 
       {group ? (
         <ThemeListNav
-          key={group.id}
           currentId={group.id}
           label={`${tierLabel} 테마 목록`}
           items={siblings.map((g) => ({

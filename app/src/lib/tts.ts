@@ -446,12 +446,12 @@ function speakSynth(
         u.lang = retry.lang;
       }
       armWatchdog();
-      window.speechSynthesis.speak(u);
+      try { window.speechSynthesis.speak(u); } catch { finish(); }
     });
     return;
   }
   armWatchdog();
-  window.speechSynthesis.speak(u);
+  try { window.speechSynthesis.speak(u); } catch { finish(); }
 }
 
 export function speak(
@@ -503,6 +503,7 @@ export function speakAsync(
     const epoch = speakEpoch;
     const finish = trackSpeech(epoch, text, opts.rate, opts.signal, resolve);
 
+    try {
     // device 모드 — 매니페스트 우회, 기기 음성만 사용.
     if (resolveVoiceMode(opts.voiceMode) === "device") {
       speakSynth(text, opts, epoch, finish);
@@ -520,6 +521,9 @@ export function speakAsync(
       return;
     }
     speakSynth(text, opts, epoch, finish);
+    } catch {
+      finish();
+    }
   });
 }
 
@@ -576,6 +580,7 @@ export function speakKoreanAsync(
     const epoch = speakEpoch;
     const finish = trackSpeech(epoch, cleaned, opts.rate, opts.signal, resolve);
 
+    try {
     safeCancelSynth();
     const u = new SpeechSynthesisUtterance(cleaned);
     u.lang = "ko-KR";
@@ -608,7 +613,10 @@ export function speakKoreanAsync(
       end();
       safeCancelSynth();
     }, SPEAK_WATCHDOG_MS);
-    window.speechSynthesis.speak(u);
+    try { window.speechSynthesis.speak(u); } catch { end(); }
+    } catch {
+      finish();
+    }
   });
 }
 
@@ -657,15 +665,23 @@ export async function speakSequenceWithKorean(
   for (const [idx, item] of items.entries()) {
     if (opts.signal?.aborted) return;
     opts.onItem?.(idx);
-    await speakAsync(item.zh, { rate: opts.rate, signal: opts.signal });
+    try {
+      await speakAsync(item.zh, { rate: opts.rate, signal: opts.signal });
+    } catch {
+      // A failed utterance must not stop the remaining queue.
+    }
     if (opts.signal?.aborted) return;
     if (withKo && item.ko) {
       await abortableSleep(between, opts.signal);
       if (opts.signal?.aborted) return;
-      await speakKoreanAsync(item.ko, {
-        rate: opts.koRate ?? 1.0,
-        signal: opts.signal,
-      });
+      try {
+        await speakKoreanAsync(item.ko, {
+          rate: opts.koRate ?? 1.0,
+          signal: opts.signal,
+        });
+      } catch {
+        // Some engines throw instead of delivering an error event.
+      }
       if (opts.signal?.aborted) return;
     }
     await abortableSleep(gap, opts.signal);

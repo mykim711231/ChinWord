@@ -22,7 +22,8 @@ test("speech cancellation and missing end events settle playback", async () => {
   } });
   Object.defineProperty(globalThis, "SpeechSynthesisUtterance", { configurable: true, value: Utterance });
   const server = await createServer({
-    configFile: false, appType: "custom", server: { middlewareMode: true },
+    configFile: false, appType: "custom", server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
     resolve: { alias: { "@": path.resolve("src") } },
   });
   try {
