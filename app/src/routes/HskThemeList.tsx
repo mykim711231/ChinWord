@@ -12,6 +12,7 @@ import { splitPinyin } from "@/lib/pinyin";
 import { speakSequenceWithKorean, speakAsync, cancelSpeak, unlock } from "@/lib/tts";
 import {
   buildPlan,
+  VOCAB_PASSES,
   type CaptionDisplay,
   type LearnMode,
   type LearnStep,
@@ -377,26 +378,47 @@ export default function HskThemeList() {
           </label>
           <p className="mt-1 text-xs text-muted">예문이 없으면 단어만 읽어요. 학습 듣기 5회에는 적용하지 않아요.</p>
           <div className="mt-3 rounded-btn border border-divider bg-surface p-3">
-            <label htmlFor="theme-learn-mode" className="mb-1 block text-xs text-muted">학습 방식</label>
-            <select
-              id="theme-learn-mode"
-              value={learnMode}
-              disabled={learn !== null}
-              onChange={(event) => chooseLearnMode(event.target.value as LearnMode)}
-              aria-describedby="learning-listening-guide"
-              className="w-full rounded-btn border border-divider bg-surface px-3 py-2 text-sm disabled:opacity-60"
-            >
-              <option value="custom">맞춤 학습</option>
-              <option value="round">전체 순환 5회</option>
-              <option value="word">단어별 5회</option>
-            </select>
-            <p id="learning-listening-guide" className="mt-1 text-xs text-muted">
-              {learnMode === "custom"
-                ? "묶음별로 따라 말하고 뜻과 소리를 떠올려요. 모르는 단어는 더 연습해요."
-                : learnMode === "round"
-                  ? "전체 단어를 한 바퀴씩 들으며 표시 내용을 바꿔 5회 연습해요."
-                  : "한 단어를 표시 내용을 바꿔 5회 연습한 뒤 다음 단어로 넘어가요."}
-            </p>
+            <fieldset disabled={learn !== null}>
+              <legend className="px-1 text-sm font-semibold">어떻게 연습할까요?</legend>
+              <div className="space-y-2">
+                {([
+                  { value: "custom", title: "맞춤 학습", description: "묶음별로 따라 말하고, 모르는 단어를 더 복습해요." },
+                  { value: "round", title: "전체 단어를 5바퀴", description: "모든 단어를 한 번씩 듣고, 표시를 바꿔 다시 돌아요." },
+                  { value: "word", title: "한 단어씩 5번", description: "한 단어를 5단계로 연습한 뒤 다음 단어로 넘어가요." },
+                ] satisfies { value: LearnMode; title: string; description: string }[]).map((mode) => (
+                  <label key={mode.value} className={
+                    "flex items-start gap-3 rounded-btn border px-3 py-2.5 " +
+                    (learnMode === mode.value ? "border-primary bg-primary-soft/40" : "border-divider")
+                  }>
+                    <input type="radio" name="theme-learn-mode" value={mode.value}
+                      checked={learnMode === mode.value} onChange={() => chooseLearnMode(mode.value)}
+                      className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+                    <span>
+                      <span className="block text-sm font-semibold">{mode.title}</span>
+                      <span className="mt-0.5 block text-xs text-muted">{mode.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer font-medium text-primary">선택한 방식의 재생 순서 보기</summary>
+              {learnMode === "custom" ? (
+                <p className="mt-2 text-xs text-muted">묶음 듣기 → 뜻·소리 떠올리기 → 모르는 단어 추가 복습. 여러 묶음이면 마지막에 전체를 복습해요.</p>
+              ) : (
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-muted">
+                  {VOCAB_PASSES.map((pass) => <li key={pass.label}>{pass.label}</li>)}
+                </ol>
+              )}
+              {learnMode !== "custom" ? (
+                <p className="mt-2 text-xs text-muted">
+                  {learnMode === "round"
+                    ? "각 단계마다 전체 단어를 순서대로 들어요."
+                    : "각 단어에서 위 5단계를 마친 뒤 다음 단어로 넘어가요."}
+                </p>
+              ) : null}
+            </details>
+            <p className="mt-2 text-xs text-muted">학습 듣기는 단어 음성만 재생해요. 예문은 위의 ‘단어 전체 듣기’에서 포함할 수 있어요.</p>
             {learn ? (
               <p role="status" className="mt-2 text-sm text-primary">
                 {learn.progress} · {learn.label} · {learn.index + 1}/{group.entries.length}단어
@@ -447,7 +469,7 @@ export default function HskThemeList() {
             <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-40 border-t border-divider bg-surface shadow-lg">
               <div className="mx-auto flex max-w-screen-sm items-center justify-between gap-3 px-4 py-2">
                 <span className="text-sm font-medium" role="status">
-                  {learn ? "학습 듣기" : "전체 듣기"} · {(learn?.index ?? playIndex ?? 0) + 1}/{group.entries.length}
+                  {learn ? `학습 듣기 · ${learn.progress} · ${learn.label}` : "전체 듣기"} · {(learn?.index ?? playIndex ?? 0) + 1}/{group.entries.length}단어
                 </span>
                 <button type="button" onClick={stopAll} className="btn-primary inline-flex items-center gap-2">
                   <Square size={16} aria-hidden /> 멈추기
