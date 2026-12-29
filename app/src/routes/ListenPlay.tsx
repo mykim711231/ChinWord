@@ -40,6 +40,7 @@ export default function ListenPlay(): JSX.Element {
   const navigate = useNavigate();
   const {
     scope, area, display, intervalSec, repeats, loop, shuffle, deckFilter,
+    contentMode, readExampleKorean, examplePauseSec,
     setDisplay, setIntervalSec, setRepeats, setLoop, setShuffle,
   } = useListen();
   const ttsRate = useSettings((s) => s.ttsRate);
@@ -55,13 +56,17 @@ export default function ListenPlay(): JSX.Element {
     scopeQueue,
     deckFilter === "unknown" ? "all" : deckFilter,
   );
+  const contentQueue = useMemo(
+    () => contentMode === "example" ? rawQueue.filter((e) => Boolean(e.example?.zh?.trim())) : rawQueue,
+    [rawQueue, contentMode],
+  );
 
   // shuffleKey: loop 반복 시 매번 증가 → useMemo 무효화 → 재셔플
   const [shuffleKey, setShuffleKey] = useState(0);
   const queue = useMemo(
-    () => (shuffle ? shuffleArray(rawQueue) : rawQueue),
+    () => (shuffle ? shuffleArray(contentQueue) : contentQueue),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rawQueue, shuffle, shuffleKey],
+    [contentQueue, shuffle, shuffleKey],
   );
 
   const [index, setIndex] = useState(0);
@@ -91,10 +96,10 @@ export default function ListenPlay(): JSX.Element {
 
   // 영속 scope 가 IDB 에서 복원되기 전 기본값으로 잘못 리다이렉트되는 레이스 방지.
   // 덱 필터(즐겨찾기/모름)도 favorites·review 복원 전이면 빈 큐로 오판하므로 함께 대기.
-  const hydrated =
-    useStoreHydrated(useListen) &&
-    useStoreHydrated(useFavorites) &&
-    useStoreHydrated(useReview);
+  const listenHydrated = useStoreHydrated(useListen);
+  const favoritesHydrated = useStoreHydrated(useFavorites);
+  const reviewHydrated = useStoreHydrated(useReview);
+  const hydrated = listenHydrated && favoritesHydrated && reviewHydrated;
 
   useEffect(() => {
     if (!hydrated) return;
@@ -138,20 +143,43 @@ export default function ListenPlay(): JSX.Element {
 
     const run = async (): Promise<void> => {
       const entry = queue[index];
-      const phrase = entry.word || entry.pinyin;
-
-      try {
-        await speakAsync(phrase, { rate: rateRef.current, signal: ac.signal });
-      } catch { /* ignore */ }
-      if (ac.signal.aborted) return;
-
-      if (readKoreanRef.current && displayRef.current.korean && entry.meaning) {
-        await wait(300, ac);
-        if (ac.signal.aborted) return;
+      if (contentMode !== "example") {
         try {
-          await speakKoreanAsync(entry.meaning, { rate: koreanRateRef.current, signal: ac.signal });
+          await speakAsync(entry.word || entry.pinyin, { rate: rateRef.current, signal: ac.signal });
         } catch { /* ignore */ }
         if (ac.signal.aborted) return;
+        if (readKoreanRef.current && displayRef.current.korean && entry.meaning) {
+          await wait(300, ac);
+          if (ac.signal.aborted) return;
+          try {
+            await speakKoreanAsync(entry.meaning, { rate: koreanRateRef.current, signal: ac.signal });
+          } catch { /* ignore */ }
+          if (ac.signal.aborted) return;
+        }
+      }
+
+      const example = contentMode !== "word" && entry.example?.zh?.trim() ? entry.example : undefined;
+      if (example) {
+        if (contentMode === "word-example") {
+          await wait(300, ac);
+          if (ac.signal.aborted) return;
+        }
+        try {
+          await speakAsync(example.zh, { rate: rateRef.current, signal: ac.signal });
+        } catch { /* ignore */ }
+        if (ac.signal.aborted) return;
+        if (readExampleKorean && displayRef.current.korean && example.ko) {
+          await wait(300, ac);
+          if (ac.signal.aborted) return;
+          try {
+            await speakKoreanAsync(example.ko, { rate: koreanRateRef.current, signal: ac.signal });
+          } catch { /* ignore */ }
+          if (ac.signal.aborted) return;
+        }
+        if (examplePauseSec > 0) {
+          await wait(examplePauseSec * 1000, ac);
+          if (ac.signal.aborted) return;
+        }
       }
 
       await wait(intervalRef.current * 1000, ac);
@@ -168,7 +196,7 @@ export default function ListenPlay(): JSX.Element {
     void run();
     return () => { ac.abort(); cancelSpeak(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, queue, index, rep, playing, finished, wait]);
+  }, [hydrated, queue, index, rep, playing, finished, wait, contentMode, readExampleKorean, examplePauseSec]);
 
   useEffect(() => () => { acRef.current?.abort(); cancelSpeak(); }, []);
   useEffect(() => onPlaybackExit(() => {
@@ -369,7 +397,7 @@ export default function ListenPlay(): JSX.Element {
               />
             </div>
 
-            {current ? (
+            {current && contentMode !== "example" ? (
               <PinyinHanziStack
                 word={current.word}
                 pinyin={current.pinyin}
@@ -378,8 +406,17 @@ export default function ListenPlay(): JSX.Element {
               />
             ) : null}
 
-            {display.korean && current ? (
+            {display.korean && current && contentMode !== "example" ? (
               <div className="mt-3 text-lg text-fg/80">{current.meaning}</div>
+            ) : null}
+
+            {contentMode !== "word" && current?.example?.zh?.trim() ? (
+              <div className={contentMode === "word-example" ? "mt-4 border-t border-divider pt-4" : "mt-2"}>
+                {contentMode === "word-example" ? <div className="mb-2 text-xs text-muted">예문</div> : null}
+                {display.hanzi ? <div lang="zh-Hans" className="hanzi-text text-2xl">{current.example.zh}</div> : null}
+                {display.pinyin ? <div lang="zh-Latn-pinyin" className="pinyin-text mt-1 text-base text-fg/80">{current.example.pinyin}</div> : null}
+                {display.korean ? <div className="mt-2 text-base text-fg/80">{current.example.ko}</div> : null}
+              </div>
             ) : null}
           </div>
         )}

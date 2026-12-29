@@ -6,12 +6,12 @@ import { TopBar } from "@/components/TopBar";
 import { PageShell } from "@/components/PageShell";
 import { FavStar } from "@/components/FavStar";
 import { SpeakerButton } from "@/components/SpeakerButton";
-import { ExampleSentence } from "@/components/ExampleSentence";
+import { WordListExample } from "@/components/WordListExample";
+import { ThemeListNav } from "@/components/ThemeListNav";
 import { splitPinyin } from "@/lib/pinyin";
 import { speakSequenceWithKorean, speakAsync, cancelSpeak, unlock } from "@/lib/tts";
 import {
   buildPlan,
-  guideText,
   type CaptionDisplay,
   type LearnMode,
   type LearnStep,
@@ -269,29 +269,19 @@ export default function HskThemeList() {
         subtitle={group?.titleZh}
       />
 
-      {/* Chip nav — 같은 tier 의 다른 테마들 */}
-      <nav
-        aria-label={`${tierLabel} 테마 목록`}
-        className="-mx-4 px-4 overflow-x-auto whitespace-nowrap py-2 border-b border-divider sticky top-14 bg-bg/95 backdrop-blur z-20"
-      >
-        <div className="flex gap-2">
-          {siblings.map((g) => (
-            <Link
-              key={g.id}
-              to={`/vocab/theme/${g.id}`}
-              aria-current={g.id === groupId ? "page" : undefined}
-              className={
-                "rounded-chip px-3 py-1 text-sm border " +
-                (g.id === groupId
-                  ? "bg-primary text-white border-primary"
-                  : "bg-surface text-fg border-divider")
-              }
-            >
-              {doneIds[g.id] ? "✔ " : ""}{g.title}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      {group ? (
+        <ThemeListNav
+          key={group.id}
+          currentId={group.id}
+          label={`${tierLabel} 테마 목록`}
+          items={siblings.map((g) => ({
+            id: g.id,
+            title: g.title,
+            count: g.entries.length,
+            done: Boolean(doneIds[g.id]),
+          }))}
+        />
+      ) : null}
 
       {!group ? (
         <div className="text-center text-muted mt-12">
@@ -350,37 +340,32 @@ export default function HskThemeList() {
               )}
               {learn ? "학습 듣기 멈추기" : "단어 학습 듣기"}
             </button>
-            <div
-              role="group"
-              aria-label="학습 듣기 방식"
-              className="inline-flex rounded-full border border-divider overflow-hidden text-xs"
+          </div>
+          <div className="mt-3 rounded-btn border border-divider bg-surface p-3">
+            <label htmlFor="theme-learn-mode" className="mb-1 block text-xs text-muted">학습 방식</label>
+            <select
+              id="theme-learn-mode"
+              value={learnMode}
+              disabled={learn !== null}
+              onChange={(event) => chooseLearnMode(event.target.value as LearnMode)}
+              aria-describedby="learning-listening-guide"
+              className="w-full rounded-btn border border-divider bg-surface px-3 py-2 text-sm disabled:opacity-60"
             >
-              {(
-                [
-                  ["custom", "맞춤"],
-                  ["round", "전체 5바퀴"],
-                  ["word", "단어별 5회"],
-                ] as [LearnMode, string][]
-              ).map(([m, label]) => (
-                <button
-                  key={m}
-                  type="button"
-                  disabled={learn !== null}
-                  aria-pressed={learnMode === m}
-                  onClick={() => chooseLearnMode(m)}
-                  className={
-                    "px-3 py-1.5 disabled:opacity-60 " +
-                    (learnMode === m ? "bg-primary text-white" : "text-fg")
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+              <option value="custom">맞춤 학습</option>
+              <option value="round">전체 순환 5회</option>
+              <option value="word">단어별 5회</option>
+            </select>
+            <p id="learning-listening-guide" className="mt-1 text-xs text-muted">
+              {learnMode === "custom"
+                ? "묶음별로 따라 말하고 뜻과 소리를 떠올려요. 모르는 단어는 더 연습해요."
+                : learnMode === "round"
+                  ? "전체 단어를 한 바퀴씩 들으며 표시 내용을 바꿔 5회 연습해요."
+                  : "한 단어를 표시 내용을 바꿔 5회 연습한 뒤 다음 단어로 넘어가요."}
+            </p>
             {learn ? (
-              <span role="status" className="text-xs text-muted">
+              <p role="status" className="mt-2 text-sm text-primary">
                 {learn.progress} · {learn.label} · {learn.index + 1}/{group.entries.length}단어
-              </span>
+              </p>
             ) : null}
           </div>
           {learnDone ? (
@@ -388,10 +373,6 @@ export default function HskThemeList() {
               학습 듣기를 마쳤어요. 학습 완료로 표시했어요.
             </p>
           ) : null}
-          <p id="learning-listening-guide" className="mt-2 text-xs text-muted">
-            {guideText(learnMode)}
-          </p>
-
           <div className="mt-3">
             <input
               type="search"
@@ -543,7 +524,7 @@ function VocabEntrySection({
           ) : null}
         </div>
       ) : null}
-      {full && entry.example ? <ExampleSentence example={entry.example} /> : null}
+      {full && entry.example ? <WordListExample example={entry.example} word={entry.word} /> : null}
     </section>
   );
 }

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { SpeakerButton } from "@/components/SpeakerButton";
+import { ExampleSentence } from "@/components/ExampleSentence";
 import { speakAsync, unlock } from "@/lib/tts";
 import { useSettings } from "@/state/settings";
 import { buildListenQueue, lessonTitleFor } from "@/lib/content";
@@ -64,7 +65,7 @@ export default function FlashcardsPlay(): JSX.Element {
 
 function Player({ area }: { area: AreaKind }): JSX.Element {
   const navigate = useNavigate();
-  const { vocabScope, idiomScope, direction, deckFilter, autoplay } =
+  const { vocabScope, idiomScope, direction, deckFilter, autoplay, showExample, autoExample } =
     useFlashcards();
   const scope = area === "vocab" ? vocabScope : idiomScope;
   const ttsRate = useSettings((s) => s.ttsRate);
@@ -182,21 +183,18 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
       ? mixedHanziFirst(curId, cursor)
       : direction === "hanzi-first";
   useEffect(() => {
-    if (document.hidden || !autoplay || !curEntry) return;
-    if (hanziFirst) {
-      // 한자→뜻: 카드 등장 시 재생, "답 보기" 때 재재생은 설정에 따름
-      if (revealed && !revealSpeak) return;
-    } else if (!revealed) {
-      return;
-    }
-    const text = curEntry.word || curEntry.pinyin || "";
-    if (!text) return;
+    if (document.hidden || !curEntry) return;
+    const readWord = autoplay && (hanziFirst ? !revealed || revealSpeak : revealed);
+    const word = readWord ? curEntry.word || curEntry.pinyin : "";
+    const example = revealed && showExample && autoExample ? curEntry.example?.zh : "";
+    if (!word && !example) return;
     const ac = new AbortController();
     const t = window.setTimeout(() => {
-      void speakAsync(text, {
-        rate: stateRef.current.ttsRate,
-        signal: ac.signal,
-      }).catch(() => {});
+      void (async () => {
+        const options = { rate: stateRef.current.ttsRate, signal: ac.signal };
+        if (word) await speakAsync(word, options);
+        if (!ac.signal.aborted && !document.hidden && example) await speakAsync(example, options);
+      })().catch(() => {});
     }, 250);
     const stop = () => {
       window.clearTimeout(t);
@@ -205,7 +203,7 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
     const release = onPlaybackExit(stop);
     return () => { release(); stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay, cursor, curId, hanziFirst, revealed, revealSpeak]);
+  }, [autoplay, autoExample, showExample, cursor, curId, hanziFirst, revealed, revealSpeak]);
 
   // empty deck
   if (queue.length === 0) {
@@ -342,6 +340,11 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
               ) : null}
             </>
           )}
+          {revealed && showExample && entry.example ? (
+            <div className="w-full border-t border-divider pt-2 text-left">
+              <ExampleSentence example={entry.example} />
+            </div>
+          ) : null}
         </div>
 
         {!revealed ? (

@@ -31,11 +31,15 @@ function FlashcardSetup({ area }: { area: AreaKind }): JSX.Element {
     direction,
     deckFilter,
     autoplay,
+    showExample,
+    autoExample,
     setVocabScope,
     setIdiomScope,
     setDirection,
     setDeckFilter,
     setAutoplay,
+    setShowExample,
+    setAutoExample,
   } = useFlashcards();
 
   const scope = area === "vocab" ? vocabScope : idiomScope;
@@ -169,6 +173,36 @@ function FlashcardSetup({ area }: { area: AreaKind }): JSX.Element {
             <div className="text-xs text-muted mt-0.5">두 방향을 섞어서 출제해요</div>
           </button>
         </div>
+      </section>
+
+      <section className="card mt-3">
+        <label className="flex items-center justify-between gap-3 cursor-pointer">
+          <span>
+            <span className="block font-semibold text-sm">정답 뒤 예문 표시</span>
+            <span className="block text-xs text-muted mt-0.5">
+              답을 본 뒤 예문과 번역을 확인하고 예문을 들을 수 있어요.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={showExample}
+            onChange={(e) => setShowExample(e.target.checked)}
+            className="w-5 h-5 accent-primary flex-none"
+          />
+        </label>
+        <label className="mt-3 pt-3 border-t border-divider flex items-center justify-between gap-3 cursor-pointer">
+          <span>
+            <span className="block font-semibold text-sm">정답 뒤 예문 자동 듣기</span>
+            <span className="block text-xs text-muted mt-0.5">예문 표시가 켜져 있을 때 정답 공개 후 읽어요.</span>
+          </span>
+          <input
+            type="checkbox"
+            checked={autoExample && showExample}
+            disabled={!showExample}
+            onChange={(e) => setAutoExample(e.target.checked)}
+            className="w-5 h-5 accent-primary flex-none disabled:opacity-40"
+          />
+        </label>
       </section>
 
       {/* 자동 음성 재생 */}

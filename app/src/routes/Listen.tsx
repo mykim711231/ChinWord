@@ -7,15 +7,23 @@ import { DeckFilterChips } from "@/components/DeckFilterChips";
 import { buildListenQueue } from "@/lib/content";
 import { useDeckFilter } from "@/lib/deck-filter";
 import { buildScopeOptions, scopeKey } from "@/lib/scope-options";
-import { useListen } from "@/state/listen";
+import { useListen, type ListenContentMode } from "@/state/listen";
+
+const CONTENT_OPTIONS: { value: ListenContentMode; label: string }[] = [
+  { value: "word", label: "단어만" },
+  { value: "word-example", label: "단어 + 예문" },
+  { value: "example", label: "예문만" },
+];
 
 export default function Listen() {
   const navigate = useNavigate();
   const {
     scope,
     deckFilter,
+    contentMode,
     setScope,
     setDeckFilter,
+    setContentMode,
   } = useListen();
 
   const scopeOptions = useMemo(() => buildScopeOptions(), []);
@@ -26,7 +34,8 @@ export default function Listen() {
   // 이어듣기는 "모름" 미노출 → 혹시 영속된 unknown 은 전체로 취급.
   const effectiveFilter = deckFilter === "unknown" ? "all" : deckFilter;
   const filtered = useDeckFilter(baseQueue, effectiveFilter);
-  const count = filtered.length;
+  const exampleCount = filtered.filter((e) => Boolean(e.example?.zh?.trim())).length;
+  const count = contentMode === "example" ? exampleCount : filtered.length;
   const canStart = count > 0;
 
   return (
@@ -69,6 +78,27 @@ export default function Listen() {
           showUnknown={false}
         />
       </div>
+
+      <section className="card mt-3">
+        <label htmlFor="listen-content" className="block text-xs text-muted mb-1">
+          학습 내용
+        </label>
+        <select
+          id="listen-content"
+          value={contentMode}
+          onChange={(e) => setContentMode(e.target.value as ListenContentMode)}
+          className="w-full rounded-btn border border-divider bg-surface px-3 py-2 text-sm"
+        >
+          {CONTENT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-muted">
+          예문 있는 단어 {exampleCount}개 / {filtered.length}개
+          {contentMode === "word-example" ? " · 예문이 없으면 단어만 읽어요." : null}
+          {contentMode === "example" ? " · 예문이 있는 항목만 재생해요." : null}
+        </p>
+      </section>
 
       <div className="mt-4 flex items-center justify-between px-1">
         <div className="text-sm">

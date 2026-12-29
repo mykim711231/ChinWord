@@ -47,6 +47,7 @@ import {
 } from "@/lib/storage";
 import type { LearnMode } from "@/lib/learningListening";
 import { useFlashcards, type FlashcardDirection } from "@/state/flashcards";
+import { useListen } from "@/state/listen";
 import { exportBackup, importBackup, type ChinWordBackup } from "@/lib/backup";
 import {
   bulkDownloadTier,
@@ -269,6 +270,16 @@ export default function Settings() {
   const setFcAutoplay = useFlashcards((f) => f.setAutoplay);
   const fcDirection = useFlashcards((f) => f.direction);
   const setFcDirection = useFlashcards((f) => f.setDirection);
+  const fcShowExample = useFlashcards((f) => f.showExample);
+  const setFcShowExample = useFlashcards((f) => f.setShowExample);
+  const fcAutoExample = useFlashcards((f) => f.autoExample);
+  const setFcAutoExample = useFlashcards((f) => f.setAutoExample);
+  const listenMode = useListen((l) => l.contentMode);
+  const setListenMode = useListen((l) => l.setContentMode);
+  const listenReadExample = useListen((l) => l.readExampleKorean);
+  const setListenReadExample = useListen((l) => l.setReadExampleKorean);
+  const examplePause = useListen((l) => l.examplePauseSec);
+  const setExamplePause = useListen((l) => l.setExamplePauseSec);
   // 모달 alert() 대신 비차단적 토스트. 캐시 정리 후 사용자가 흐름을 잃지 않도록
   // 페이지 하단에 잠깐 떴다 사라지는 알림으로 결과만 전달. aria-live=polite 로
   // 스크린리더에도 변경을 알린다.
@@ -424,6 +435,22 @@ export default function Settings() {
         </Row>
 
         <SectionHeader title="학습" />
+        <Row label="단어장 예문 표시" hint="단어 목록에서 예문과 번역을 볼 수 있어요.">
+          <SegmentedButtons<"on" | "off">
+            value={s.showWordExamples ? "on" : "off"}
+            options={[{ value: "on", label: "켜짐" }, { value: "off", label: "꺼짐" }]}
+            onChange={(v) => s.setShowWordExamples(v === "on")}
+          />
+        </Row>
+        {s.showWordExamples ? (
+          <Row label="단어장 예문 기본 표시" hint="단어 목록을 열 때 예문을 펼쳐 둘지 정해요.">
+            <SegmentedButtons<"collapsed" | "expanded">
+              value={s.expandWordExamples ? "expanded" : "collapsed"}
+              options={[{ value: "collapsed", label: "접기" }, { value: "expanded", label: "펼치기" }]}
+              onChange={(v) => s.setExpandWordExamples(v === "expanded")}
+            />
+          </Row>
+        ) : null}
         <Row
           label="학습 듣기 방식(기본)"
           hint="맞춤: 묶음·따라 말하기·회상 · 전체 5바퀴: 간격을 두어 반복 · 단어별 5회: 한 단어를 연달아 5회."
@@ -474,6 +501,43 @@ export default function Settings() {
           />
         </Row>
 
+        <SectionHeader title="이어듣기" />
+        <Row label="학습 내용" hint="이어듣기 화면에서도 같은 설정을 변경할 수 있어요.">
+          <select
+            aria-label="이어듣기 학습 내용"
+            value={listenMode}
+            onChange={(e) => setListenMode(e.target.value as typeof listenMode)}
+            className="rounded-btn border border-divider bg-surface px-3 py-2 text-sm"
+          >
+            <option value="word">단어만</option>
+            <option value="word-example">단어 + 예문</option>
+            <option value="example">예문만</option>
+          </select>
+        </Row>
+        {listenMode !== "word" ? (
+          <>
+            <Row label="예문 뒤 쉬는 시간" hint={`따라 말할 시간을 ${examplePause.toFixed(1)}초 추가해요.`}>
+              <input
+                type="range"
+                aria-label="예문 뒤 쉬는 시간"
+                min={0}
+                max={5}
+                step={0.5}
+                value={examplePause}
+                onChange={(e) => setExamplePause(Number(e.target.value))}
+                className="w-32"
+              />
+            </Row>
+            <Row label="예문 번역 읽기" hint="이어듣기에서 한국어 표시가 켜져 있으면 예문 번역도 읽어요.">
+              <SegmentedButtons<"on" | "off">
+                value={listenReadExample ? "on" : "off"}
+                options={[{ value: "on", label: "켜짐" }, { value: "off", label: "꺼짐" }]}
+                onChange={(v) => setListenReadExample(v === "on")}
+              />
+            </Row>
+          </>
+        ) : null}
+
         <SectionHeader title="플래시카드" />
         <Row
           label="플래시카드 문제 방향(기본)"
@@ -517,6 +581,23 @@ export default function Settings() {
             onChange={(v) => setFcAutoplay(v === "on")}
           />
         </Row>
+
+        <Row label="정답 뒤 예문 표시" hint="플래시카드에서 답을 공개하면 예문과 번역을 보여줘요.">
+          <SegmentedButtons<"on" | "off">
+            value={fcShowExample ? "on" : "off"}
+            options={[{ value: "on", label: "켜짐" }, { value: "off", label: "꺼짐" }]}
+            onChange={(v) => setFcShowExample(v === "on")}
+          />
+        </Row>
+        {fcShowExample ? (
+          <Row label="정답 뒤 예문 자동 듣기" hint="정답 공개 후 예문을 한 번 들려줘요. 단어 자동 재생과 별도로 적용돼요.">
+            <SegmentedButtons<"on" | "off">
+              value={fcAutoExample ? "on" : "off"}
+              options={[{ value: "on", label: "켜짐" }, { value: "off", label: "꺼짐" }]}
+              onChange={(v) => setFcAutoExample(v === "on")}
+            />
+          </Row>
+        ) : null}
 
         <SectionHeader title="음성 재생 방식" />
         <Row

@@ -26,6 +26,10 @@ type State = {
   deckFilter: DeckFilter;
   /** 카드가 바뀌면 중국어 음성을 자동으로 1회 재생. */
   autoplay: boolean;
+  /** 정답 공개 후 예문 표시. */
+  showExample: boolean;
+  /** 정답을 공개하면 예문도 자동으로 읽기. */
+  autoExample: boolean;
 };
 
 type Actions = {
@@ -34,6 +38,8 @@ type Actions = {
   setDirection: (v: FlashcardDirection) => void;
   setDeckFilter: (v: DeckFilter) => void;
   setAutoplay: (v: boolean) => void;
+  setShowExample: (v: boolean) => void;
+  setAutoExample: (v: boolean) => void;
 };
 
 export const useFlashcards = create<State & Actions>()(
@@ -44,22 +50,28 @@ export const useFlashcards = create<State & Actions>()(
       direction: "hanzi-first",
       deckFilter: "all",
       autoplay: true,
+      showExample: true,
+      autoExample: false,
       setVocabScope: (v) => set({ vocabScope: v }),
       setIdiomScope: (v) => set({ idiomScope: v }),
       setDirection: (v) => set({ direction: v }),
       setDeckFilter: (v) => set({ deckFilter: v }),
       setAutoplay: (v) => set({ autoplay: v }),
+      setShowExample: (v) => set({ showExample: v }),
+      setAutoExample: (v) => set({ autoExample: v }),
     }),
     {
       name: "chinword/flashcards",
       storage: createIdbStorage(),
-      version: 2,
+      version: 4,
       migrate: (persisted, version) => {
         const s = persisted as Record<string, unknown>;
         if (version < 2) {
           // v1 → v2: dueOnly 필드 제거
           delete s.dueOnly;
         }
+        if (typeof s.showExample !== "boolean") s.showExample = true;
+        if (typeof s.autoExample !== "boolean") s.autoExample = false;
         return s as State & Actions;
       },
     },

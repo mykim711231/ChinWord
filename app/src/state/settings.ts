@@ -85,6 +85,8 @@ type State = {
   shadowGap: boolean;
   /** 맞춤 학습 듣기: 첫 회차 느린 속도. */
   slowStart: boolean;
+  showWordExamples: boolean;
+  expandWordExamples: boolean;
   ttsBulkTiers: Record<TtsTier, TtsTierState>;
   blueLight: BlueLightLevel; // 청색광 차단 필터 강도(0=끔)
   keepAwake: boolean;       // 학습 중 화면 꺼짐 방지
@@ -109,6 +111,8 @@ type Actions = {
   setChunkSize: (v: number) => void;
   setShadowGap: (v: boolean) => void;
   setSlowStart: (v: boolean) => void;
+  setShowWordExamples: (v: boolean) => void;
+  setExpandWordExamples: (v: boolean) => void;
   setTtsBulkTier: (tier: TtsTier, patch: Partial<TtsTierState>) => void;
   setBlueLight: (v: BlueLightLevel) => void;
   setKeepAwake: (v: boolean) => void;
@@ -135,6 +139,8 @@ export const useSettings = create<State & Actions>()(
       chunkSize: 5,
       shadowGap: true,
       slowStart: true,
+      showWordExamples: true,
+      expandWordExamples: false,
       ttsBulkTiers: defaultTtsBulkTiers(),
       blueLight: 0,
       keepAwake: true,
@@ -155,6 +161,8 @@ export const useSettings = create<State & Actions>()(
       setChunkSize: (v) => set({ chunkSize: v }),
       setShadowGap: (v) => set({ shadowGap: v }),
       setSlowStart: (v) => set({ slowStart: v }),
+      setShowWordExamples: (v) => set({ showWordExamples: v }),
+      setExpandWordExamples: (v) => set({ expandWordExamples: v }),
       setVoiceMode: (v) => {
         // 모드 전환 시 진행 중인 발화를 즉시 종료 — 직전 utterance/audio 가
         // 새 모드와 다른 경로에서 끝나며 잘못된 컨텍스트로 콜백되는 것을 막는다.
@@ -178,7 +186,7 @@ export const useSettings = create<State & Actions>()(
     {
       name: "chinword/settings",
       storage: createIdbStorage(),
-      version: 4,
+      version: 5,
       // version 변경 시 migrate 가 없으면 Zustand persist 는 stored state 를 통째로
       // 폐기하고 초기값으로 대체한다 → 사용자가 맞춰놓은 폰트/테마/표시모드/ttsRate
       // 가 앱 업데이트마다 무음 초기화됨. srsStore·flashcards 와 동일한 항등 패턴.
@@ -194,6 +202,8 @@ export const useSettings = create<State & Actions>()(
         if (typeof s.ttsVolume !== 'number') s.ttsVolume = 1;
         if (typeof s.wifiOnly !== 'boolean') s.wifiOnly = false;
         if (typeof s.readKorean !== 'boolean') s.readKorean = true;
+        if (typeof s.showWordExamples !== 'boolean') s.showWordExamples = true;
+        if (typeof s.expandWordExamples !== 'boolean') s.expandWordExamples = false;
         if (typeof s.koreanRate !== 'number') s.koreanRate = 1;
         if (typeof s.koreanVoiceUri !== 'string' && s.koreanVoiceUri !== null) s.koreanVoiceUri = null;
         return s as State & Actions;
