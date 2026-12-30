@@ -291,15 +291,15 @@ export function WordStrokeCard({
 
   return (
     <div className="card flex flex-col items-center gap-2 p-3">
-      <div ref={containerRef} className="w-full overflow-hidden">
+      <div ref={containerRef} className="w-full">
         <div
           ref={rowRef}
-          className="flex items-center justify-center gap-2 flex-nowrap"
+          className="flex flex-wrap items-center justify-center gap-2"
           style={{ minHeight: charSize }}
         />
       </div>
       {error ? (
-        <div className="text-xs text-muted">{error}</div>
+        <div role="alert" className="text-sm text-muted">{error}</div>
       ) : (
         <div className="flex gap-2 mt-1">
           <button
@@ -314,7 +314,7 @@ export function WordStrokeCard({
             }
           >
             <RotateCw size={12} aria-hidden />
-            <span>카드 반복</span>
+            <span>획순 반복</span>
           </button>
           <button
             type="button"
@@ -333,7 +333,7 @@ export function WordStrokeCard({
             ) : (
               <VolumeX size={12} aria-hidden />
             )}
-            <span>음성</span>
+            <span>{audioOn ? "음성 켜짐" : "음성 꺼짐"}</span>
           </button>
         </div>
       )}

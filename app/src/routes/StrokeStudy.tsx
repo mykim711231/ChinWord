@@ -44,7 +44,7 @@ export default function StrokeStudy(): JSX.Element {
     return (
       <PageShell>
         <TopBar title="필순 학습" />
-        <p className="text-muted mt-8 text-center">단어 ID: {id}</p>
+        <p role="status" className="text-muted mt-8 text-center">이 항목을 찾을 수 없어요.</p>
         <div className="text-center mt-4">
           <Link to="/strokes" className="text-primary text-sm">
             ← 필순 학습 목록으로
@@ -66,7 +66,7 @@ export default function StrokeStudy(): JSX.Element {
 
       {hasHanzi(target.word) ? (
         <section className="mt-2">
-          {/* 큰 캔버스로 감상 */}
+          <p className="mb-2 text-sm text-muted">획순이 자동으로 재생돼요. 반복해서 보거나 음성을 끌 수 있어요.</p>
           <WordStrokeCard
             word={target.word}
             pinyin={target.pinyin}
@@ -84,8 +84,8 @@ export default function StrokeStudy(): JSX.Element {
           <div lang="zh-Latn-pinyin" className="pinyin-text">{target.pinyin}</div>
           <div className="mt-1 text-base">{target.meaning}</div>
         </div>
-        <div className="flex justify-center gap-2 mt-3">
-          <SpeakerButton text={target.word} pinyin={target.pinyin} />
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
+          <SpeakerButton text={target.word} pinyin={target.pinyin} label="단어 발음 듣기" visibleLabel="단어 발음 듣기" />
           <FavStar id={target.id} />
           <Link
             to={sourcePath}
@@ -110,7 +110,7 @@ export default function StrokeStudy(): JSX.Element {
           <span>이전</span>
         </button>
         <Link to="/strokes" className="btn-ghost text-sm">
-          목록
+          필순 목록
         </Link>
         <button
           type="button"

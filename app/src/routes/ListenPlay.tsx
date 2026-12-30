@@ -74,6 +74,7 @@ export default function ListenPlay(): JSX.Element {
   const [rep, setRep] = useState(1);
   const [playing, setPlaying] = useState(true);
   const [finished, setFinished] = useState(false);
+  const [restartKey, setRestartKey] = useState(0);
 
   const intervalRef = useRef(intervalSec);
   intervalRef.current = intervalSec;
@@ -197,7 +198,7 @@ export default function ListenPlay(): JSX.Element {
     void run();
     return () => { ac.abort(); cancelSpeak(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, queue, index, rep, playing, finished, wait, contentMode, readExampleKorean, examplePauseSec]);
+  }, [hydrated, queue, index, rep, playing, finished, wait, contentMode, readExampleKorean, examplePauseSec, restartKey]);
 
   useEffect(() => () => { acRef.current?.abort(); cancelSpeak(); }, []);
   useEffect(() => onPlaybackExit(() => {
@@ -234,6 +235,9 @@ export default function ListenPlay(): JSX.Element {
       // 마지막 카드 — loop 시 처음으로, 아니면 완료
       if (loop) {
         setIndex(0);
+        setFinished(false);
+        setPlaying(true);
+        setRestartKey((k) => k + 1);
         if (shuffle) setShuffleKey((k) => k + 1);
       } else {
         setFinished(true);
@@ -250,6 +254,14 @@ export default function ListenPlay(): JSX.Element {
     acRef.current?.abort();
     cancelSpeak();
     navigate("/listen");
+  }
+
+  function toggleShuffle() {
+    // 순서를 바꾸면 기존 인덱스가 다른 카드를 가리키므로 처음부터 시작한다.
+    setIndex(0);
+    setRep(1);
+    setFinished(false);
+    setShuffle(!shuffle);
   }
 
   if (!hydrated) {
@@ -277,6 +289,9 @@ export default function ListenPlay(): JSX.Element {
           <div className="inline-flex items-center gap-1.5 text-primary font-semibold">
             <Headphones size={16} aria-hidden />
             <span>이어듣기</span>
+            <span className="text-xs font-normal text-muted">
+              · {contentMode === "word" ? "단어만" : contentMode === "example" ? "예문만" : "단어와 예문"}
+            </span>
             {repeats > 1 ? (
               <span className="text-xs text-muted">· {rep}/{repeats}회</span>
             ) : null}
@@ -292,10 +307,12 @@ export default function ListenPlay(): JSX.Element {
           </button>
         </div>
 
-        {/* 카드 표시와 반복은 필요할 때 펼쳐 조절한다. */}
+        {/* 카드 표시와 소리만 듣기를 필요할 때 조절한다. */}
         <details className="mb-3 rounded-btn border border-divider bg-surface px-3 py-2">
-        <summary className="cursor-pointer text-sm font-medium">표시·반복 설정</summary>
-        <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
+        <summary className="cursor-pointer text-sm font-medium">화면 표시 설정</summary>
+        <p className="mt-2 text-xs text-muted">표시할 항목을 선택하세요. 모두 끄면 소리만 들을 수 있어요.</p>
+        <p className="mt-1 text-xs text-muted">한국어 표시를 끄면 한국어 음성도 건너뛰어요.</p>
+        <div className="mt-2 flex items-center gap-2 flex-wrap">
           {(["hanzi", "pinyin", "korean"] as const).map((k) => {
             const label = k === "hanzi" ? "한자" : k === "pinyin" ? "병음" : "한국어";
             const on = display[k];
@@ -314,31 +331,6 @@ export default function ListenPlay(): JSX.Element {
               </button>
             );
           })}
-          <span className="text-divider mx-0.5 hidden sm:inline">|</span>
-          <button
-            type="button"
-            onClick={() => setLoop(!loop)}
-            aria-pressed={loop}
-            className={
-              "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm border " +
-              (loop ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
-            }
-          >
-            <Repeat size={14} aria-hidden />
-            <span>반복 재생</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShuffle(!shuffle)}
-            aria-pressed={shuffle}
-            className={
-              "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm border " +
-              (shuffle ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
-            }
-          >
-            <Shuffle size={14} aria-hidden />
-            <span>무작위</span>
-          </button>
         </div>
         </details>
 
@@ -383,6 +375,7 @@ export default function ListenPlay(): JSX.Element {
               <span className="tabular-nums">
                 {Math.min(index + 1, queue.length)}/{queue.length}
               </span>
+              <span> · {playing ? "재생 중" : "일시정지"}</span>
             </div>
 
             <div
@@ -422,6 +415,12 @@ export default function ListenPlay(): JSX.Element {
                 {display.korean ? <div className="mt-2 text-base text-fg/80">{current.example.ko}</div> : null}
               </div>
             ) : null}
+            {!display.hanzi && !display.pinyin && !display.korean ? (
+              <div className="text-sm text-muted">화면을 숨기고 소리만 듣고 있어요.</div>
+            ) : null}
+            {contentMode === "word-example" && current && !current.example?.zh?.trim() ? (
+              <div className="mt-3 text-xs text-muted">이 카드에는 예문이 없어 단어만 읽어요.</div>
+            ) : null}
           </div>
         )}
 
@@ -455,11 +454,28 @@ export default function ListenPlay(): JSX.Element {
           </button>
         </div>
 
+        <details className="mt-5 rounded-btn border border-divider bg-surface px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium">반복·재생 순서 설정</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setLoop(!loop)} aria-pressed={loop} className={
+              "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm border " +
+              (loop ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
+            }>
+              <Repeat size={14} aria-hidden /> 끝나면 처음부터
+            </button>
+            <button type="button" onClick={toggleShuffle} aria-pressed={shuffle} className={
+              "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm border " +
+              (shuffle ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
+            }>
+              <Shuffle size={14} aria-hidden /> 무작위 순서
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted">무작위 순서를 바꾸면 첫 카드로 돌아가요.</p>
         {/* Inline interval control */}
         <div className="mt-5 px-2">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted">카드 간격</span>
-            <span className="text-sm tabular-nums">{intervalSec.toFixed(1)}s</span>
+            <span className="text-xs text-muted">다음 카드까지 대기</span>
+            <span className="text-sm tabular-nums">{intervalSec.toFixed(1)}초</span>
           </div>
           <input
             type="range"
@@ -469,12 +485,12 @@ export default function ListenPlay(): JSX.Element {
             value={intervalSec}
             onChange={(e) => setIntervalSec(Number(e.target.value))}
             className="w-full"
-            aria-label="카드 간격"
+            aria-label="다음 카드까지 대기 시간"
           />
         </div>
 
         <div className="mt-3 flex items-center justify-between px-2">
-          <span className="text-xs text-muted">카드 반복</span>
+          <span className="text-xs text-muted">카드마다 반복</span>
           <div className="inline-flex items-center gap-2">
             <button
               type="button"
@@ -498,6 +514,7 @@ export default function ListenPlay(): JSX.Element {
             <span className="text-xs text-muted">회</span>
           </div>
         </div>
+        </details>
 
       </PageShell>
     </div>

@@ -8,6 +8,7 @@ import { buildListenQueue } from "@/lib/content";
 import { useDeckFilter } from "@/lib/deck-filter";
 import { buildScopeOptions } from "@/lib/scope-options";
 import { ScopeSelect } from "@/components/ScopeSelect";
+import { unlock } from "@/lib/tts";
 import { useListen, type ListenContentMode } from "@/state/listen";
 
 const CONTENT_OPTIONS: { value: ListenContentMode; label: string; description: string }[] = [
@@ -100,7 +101,7 @@ export default function Listen() {
         {sample ? (
           <div className="mt-3 rounded-btn bg-divider/30 px-3 py-2 text-sm" aria-live="polite">
             <div className="mb-1 text-xs text-muted">재생 예시</div>
-            <div lang="zh-Hans" className="hanzi-text break-words">
+            <div lang="zh-Hans" className="hanzi-text break-words line-clamp-2">
               {contentMode === "word" ? sample.word : contentMode === "example" ? sample.example?.zh :
                 sample.example?.zh?.trim() ? `${sample.word} → ${sample.example.zh}` : sample.word}
             </div>
@@ -111,6 +112,11 @@ export default function Listen() {
           {contentMode === "word-example" ? " · 예문이 없으면 단어만 읽어요." : null}
           {contentMode === "example" ? " · 예문이 없는 카드는 건너뛰어요." : null}
         </p>
+        {contentMode === "example" && exampleCount === 0 ? (
+          <p className="mt-1 text-sm text-primary" role="status">
+            이 범위에는 예문이 없어요. 범위나 학습 내용을 바꿔 주세요.
+          </p>
+        ) : null}
       </section>
 
       <div className="mt-4 flex items-center justify-between px-1">
@@ -120,6 +126,7 @@ export default function Listen() {
         <button
           type="button"
           onClick={() => {
+            unlock();
             setArea({ vocab: true, idiom: true });
             navigate("/listen/play");
           }}

@@ -20,7 +20,7 @@ import {
 import { useReview } from "@/state/review";
 import { useThemeDone } from "@/state/themeDone";
 import { Check } from "lucide-react";
-import { useSettings } from "@/state/settings";
+import { useSettings, type DisplayMode } from "@/state/settings";
 import {
   findHskThemeGroup,
   hskThemesByTier,
@@ -458,6 +458,7 @@ export default function HskThemeList() {
                     group.entries[learn ? learn.index : playIndex ?? -1]?.id === e.id
                   }
                   examplePlaying={examplePlayIndex !== null && group.entries[examplePlayIndex]?.id === e.id}
+                  studyActive={learn !== null}
                 />
               </li>
             ))}
@@ -493,6 +494,7 @@ function VocabEntrySection({
   display,
   active,
   examplePlaying,
+  studyActive = false,
 }: {
   entry: VocabEntry;
   ordinal: number;
@@ -500,11 +502,16 @@ function VocabEntrySection({
   display?: CaptionDisplay;
   active?: boolean;
   examplePlaying?: boolean;
+  studyActive?: boolean;
 }) {
+  const listMode = useSettings((s) => s.displayMode);
+  const [revealedMode, setRevealedMode] = useState<DisplayMode | null>(null);
+  const practice = !studyActive && !examplePlaying && listMode !== "all";
+  const answerVisible = !practice || revealedMode === listMode;
   const showZh = display?.showZh ?? true;
-  const showPinyin = display?.showPinyin ?? true;
-  const showKo = display?.showKo ?? true;
-  const full = !display || (showZh && showPinyin && showKo);
+  const showPinyin = display?.showPinyin ?? (answerVisible || listMode !== "hanzi-only");
+  const showKo = display?.showKo ?? answerVisible;
+  const full = !display ? answerVisible : (showZh && showPinyin && showKo);
   const hanziChars = useMemo(
     () => Array.from(entry.word).filter((c) => HANZI_RE.test(c)),
     [entry.word],
@@ -534,15 +541,22 @@ function VocabEntrySection({
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline flex-wrap gap-x-2 gap-y-1">
             <span lang="zh-Hans" className={"hanzi-text text-xl leading-tight" + (showZh ? "" : " invisible")}>{entry.word}</span>
-            <span lang="zh-Latn-pinyin" className={"pinyin-text text-sm" + (showPinyin ? "" : " invisible")}>({entry.pinyin})</span>
+            <span lang="zh-Latn-pinyin" className={"pinyin-text text-sm" + (showPinyin ? "" : display ? " invisible" : " hidden")}>({entry.pinyin})</span>
             {entry.pos ? (
               <span className="text-xs text-muted">[{entry.pos}]</span>
             ) : null}
           </div>
-          <div className={"mt-1 text-base" + (showKo ? "" : " invisible")}>{entry.meaning}</div>
+          <div className={"mt-1 text-base" + (showKo ? "" : display ? " invisible" : " hidden")}>{entry.meaning}</div>
         </div>
         <FavStar id={entry.id} />
       </div>
+
+      {practice && !answerVisible ? (
+        <button type="button" onClick={() => setRevealedMode(listMode)}
+          className="btn-ghost mt-2 min-h-11 border border-divider text-sm text-primary">
+          {listMode === "hanzi-only" ? "병음·뜻 확인" : "뜻 확인"}
+        </button>
+      ) : null}
 
       {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
 

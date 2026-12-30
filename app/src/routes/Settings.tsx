@@ -80,7 +80,7 @@ function Row({
         <div className="font-medium">{label}</div>
         {hint ? <div className="text-xs text-muted mt-0.5">{hint}</div> : null}
       </div>
-      <div className="flex items-center gap-2 shrink-0">{children}</div>
+      <div role="group" aria-label={label} className="flex items-center gap-2 max-w-full">{children}</div>
     </div>
   );
 }
@@ -111,7 +111,7 @@ function SegmentedButtons<T extends string>({
 }) {
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-full bg-divider/50 p-1"
+      className="inline-flex flex-wrap items-center gap-1 rounded-2xl bg-divider/50 p-1 max-w-full"
       role="group"
     >
       {options.map((o) => {
@@ -383,7 +383,7 @@ export default function Settings() {
           />
         </Row>
 
-        <Row label="표시 모드">
+        <Row label="테마 단어 표시" hint="뜻을 숨긴 경우 카드에서 답을 확인할 수 있어요. 학습 듣기 중에는 회차별 표시를 따라요.">
           <SegmentedButtons<DisplayMode>
             value={s.displayMode}
             options={[
@@ -469,14 +469,15 @@ export default function Settings() {
             value={s.learnMode}
             options={[
               { value: "custom", label: "맞춤" },
-              { value: "round", label: "5바퀴" },
-              { value: "word", label: "단어별" },
+              { value: "round", label: "전체 5회" },
+              { value: "word", label: "단어별 5회" },
             ]}
             onChange={(v) => s.setLearnMode(v)}
           />
         </Row>
 
-        <Row label="맞춤: 묶음 크기" hint="한 번에 외울 단어 수예요. 5개 안팎이 기억에 효과적이에요.">
+        {s.learnMode === "custom" ? <>
+        <Row label="맞춤: 묶음 크기" hint="한 묶음에서 함께 연습할 단어 수예요.">
           <SegmentedButtons<"3" | "5" | "7" | "10">
             value={String(s.chunkSize) as "3" | "5" | "7" | "10"}
             options={[
@@ -510,6 +511,7 @@ export default function Settings() {
             onChange={(v) => s.setSlowStart(v === "on")}
           />
         </Row>
+        </> : null}
 
         <SectionHeader title="이어듣기" />
         <Row label="학습 내용" hint="이어듣기 화면에서도 같은 설정을 변경할 수 있어요.">
@@ -649,7 +651,7 @@ export default function Settings() {
           />
         </Row>
 
-        <Row label="이어듣기 간격" hint={`${(s.ttsGapMs / 1000).toFixed(1)}초`}>
+        <Row label="테마 학습 듣기 간격" hint={`${(s.ttsGapMs / 1000).toFixed(1)}초`}>
           <input
             type="range"
             min={500}

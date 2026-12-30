@@ -92,6 +92,7 @@ export default function StrokesPlay(): JSX.Element {
   const [ready, setReady] = useState(false);
   // writer 가 (재)빌드될 때마다 증가 — 재생 effect 가 새 writer 로 다시 시작하도록.
   const [buildId, setBuildId] = useState(0);
+  const [retryKey, setRetryKey] = useState(0);
 
   const intervalRef = useRef(intervalSec);
   intervalRef.current = intervalSec;
@@ -293,7 +294,11 @@ export default function StrokesPlay(): JSX.Element {
       mounted = false;
       writersRef.current = [];
     };
-  }, [hanziChars.join(""), charSize]);
+  }, [hanziChars.join(""), charSize, retryKey]);
+
+  useEffect(() => {
+    if (error) setPlaying(false);
+  }, [error]);
 
   // Playback effect
   useEffect(() => {
@@ -318,7 +323,7 @@ export default function StrokesPlay(): JSX.Element {
     // 않는다 — 첫 마운트에서 빈 writersRef 로 run() 이 돌다 타임아웃으로 카드를
     // 건너뛰거나, 빌드 완료(buildId 증가) 직후 재시작되며 첫 카드가 깜빡이는 것 방지.
     // 빌드 완료 시 ready/buildId 가 바뀌며 effect 가 다시 돌아 재생이 시작된다.
-    if (!ready) return;
+    if (!ready || error) return;
 
     const ac = new AbortController();
     acRef.current = ac;
@@ -388,7 +393,7 @@ export default function StrokesPlay(): JSX.Element {
     return () => { ac.abort(); cancelSpeak(); };
     // buildId: writer 재빌드 시 새 인스턴스로 재생을 다시 시작(옛 writer 애니메이션 방지).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, queue, index, rep, playing, finished, ready, buildId, animateOne, wait]);
+  }, [hydrated, queue, index, rep, playing, finished, ready, error, buildId, animateOne, wait]);
 
   useEffect(() => () => { acRef.current?.abort(); cancelSpeak(); }, []);
   useEffect(() => onPlaybackExit(() => {
@@ -483,53 +488,6 @@ export default function StrokesPlay(): JSX.Element {
           </button>
         </div>
 
-        {/* 표시 + 재생 방식 토글 — 카드 상단 */}
-        <div className="mb-3 flex items-center justify-center gap-2 flex-wrap">
-          {(["pinyin", "korean"] as const).map((k) => {
-            const label = k === "pinyin" ? "병음" : "한국어";
-            const on = display[k];
-            return (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setDisplay({ [k]: !on })}
-                aria-pressed={on}
-                className={
-                  "rounded-chip px-2.5 py-1 text-sm border " +
-                  (on ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
-                }
-              >
-                {label}
-              </button>
-            );
-          })}
-          <span className="text-divider mx-0.5 hidden sm:inline">|</span>
-          <button
-            type="button"
-            onClick={() => setLoop(!loop)}
-            aria-pressed={loop}
-            className={
-              "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm border " +
-              (loop ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
-            }
-          >
-            <Repeat size={14} aria-hidden />
-            <span>반복 재생</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShuffle(!shuffle)}
-            aria-pressed={shuffle}
-            className={
-              "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm border " +
-              (shuffle ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")
-            }
-          >
-            <Shuffle size={14} aria-hidden />
-            <span>무작위</span>
-          </button>
-        </div>
-
         {finished ? (
           <div className="card text-center py-8 min-h-[220px] flex flex-col justify-center items-center gap-2">
             <div className="text-success">
@@ -589,10 +547,10 @@ export default function StrokesPlay(): JSX.Element {
               />
             </div>
 
-            <div ref={containerRef} className="w-full overflow-hidden relative">
+            <div ref={containerRef} className="w-full relative">
               <div
                 ref={rowRef}
-                className="flex items-center justify-center gap-2 flex-nowrap"
+                className="flex flex-wrap items-center justify-center gap-2"
                 style={{ minHeight: charSize || MIN_CHAR_SIZE }}
               />
               {!ready && !error ? (
@@ -608,7 +566,19 @@ export default function StrokesPlay(): JSX.Element {
             </div>
 
             {error ? (
-              <div className="text-xs text-muted mt-2">{error}</div>
+              <div role="alert" className="mt-3 text-sm text-muted">
+                <p>{error}</p>
+                <button type="button" className="btn-ghost mt-2 text-primary"
+                  onClick={() => {
+                    setError(null);
+                    setReady(false);
+                    setRetryKey((n) => n + 1);
+                    unlock();
+                    setPlaying(true);
+                  }}>
+                  다시 불러오기
+                </button>
+              </div>
             ) : null}
 
             {/* 병음·뜻 — text-2xl (1.5rem) */}
@@ -637,7 +607,8 @@ export default function StrokesPlay(): JSX.Element {
           <button
             type="button"
             onClick={onTogglePlay}
-            className="w-14 h-14 rounded-full bg-primary text-white inline-flex items-center justify-center shadow-lg active:scale-95 transition"
+            disabled={Boolean(error)}
+            className="w-14 h-14 rounded-full bg-primary text-white inline-flex items-center justify-center shadow-lg active:scale-95 transition disabled:opacity-40"
             aria-label={playing ? "일시정지" : finished ? "처음부터 다시" : "재생"}
           >
             {playing ? <Pause size={22} aria-hidden /> : <Play size={22} aria-hidden />}
@@ -653,10 +624,46 @@ export default function StrokesPlay(): JSX.Element {
           </button>
         </div>
 
+        <details className="card mt-4">
+          <summary className="cursor-pointer text-sm font-semibold text-primary">표시·재생 설정</summary>
+          <p className="mt-2 text-xs text-muted">병음과 뜻의 표시, 단어 순서와 반복 횟수를 조절해요.</p>
+          <div className="mt-3">
+            <div className="mb-1 text-xs text-muted">카드에 표시</div>
+            <div className="flex flex-wrap gap-2">
+              {(["pinyin", "korean"] as const).map((k) => {
+                const label = k === "pinyin" ? "병음" : "한국어 뜻";
+                const on = display[k];
+                return (
+                  <button key={k} type="button" onClick={() => setDisplay({ [k]: !on })}
+                    aria-pressed={on}
+                    className={"min-h-[44px] rounded-chip border px-3 py-1 text-sm " +
+                      (on ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="mb-1 text-xs text-muted">재생 순서</div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setLoop(!loop)} aria-pressed={loop}
+                className={"inline-flex min-h-[44px] items-center gap-1 rounded-chip border px-3 py-1 text-sm " +
+                  (loop ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")}>
+                <Repeat size={14} aria-hidden /> 전체 반복
+              </button>
+              <button type="button" onClick={() => setShuffle(!shuffle)} aria-pressed={shuffle}
+                className={"inline-flex min-h-[44px] items-center gap-1 rounded-chip border px-3 py-1 text-sm " +
+                  (shuffle ? "bg-primary text-white border-primary" : "bg-surface text-fg border-divider")}>
+                <Shuffle size={14} aria-hidden /> 단어 순서 섞기
+              </button>
+            </div>
+          </div>
+
         {/* Inline interval control */}
         <div className="mt-5 px-2">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted">카드 간격</span>
+            <span className="text-xs text-muted">단어 재생 뒤 쉬는 시간</span>
             <span className="text-sm tabular-nums">{intervalSec.toFixed(1)}s</span>
           </div>
           <input
@@ -667,18 +674,18 @@ export default function StrokesPlay(): JSX.Element {
             value={intervalSec}
             onChange={(e) => setIntervalSec(Number(e.target.value))}
             className="w-full"
-            aria-label="카드 간격"
+            aria-label="단어 재생 뒤 쉬는 시간"
           />
         </div>
 
         <div className="mt-3 flex items-center justify-between px-2">
-          <span className="text-xs text-muted">카드 반복</span>
+          <span className="text-xs text-muted">단어마다 반복</span>
           <div className="inline-flex items-center gap-2">
             <button
               type="button"
               onClick={() => setStrokeRepeats(strokeRepeats - 1)}
               disabled={strokeRepeats <= 1}
-              className="w-8 h-8 rounded-md border border-divider inline-flex items-center justify-center disabled:opacity-40"
+              className="w-11 h-11 rounded-md border border-divider inline-flex items-center justify-center disabled:opacity-40"
               aria-label="카드 반복 횟수 감소"
             >
               <Minus size={12} aria-hidden />
@@ -688,7 +695,7 @@ export default function StrokesPlay(): JSX.Element {
               type="button"
               onClick={() => setStrokeRepeats(strokeRepeats + 1)}
               disabled={strokeRepeats >= 10}
-              className="w-8 h-8 rounded-md border border-divider inline-flex items-center justify-center disabled:opacity-40"
+              className="w-11 h-11 rounded-md border border-divider inline-flex items-center justify-center disabled:opacity-40"
               aria-label="카드 반복 횟수 증가"
             >
               <Plus size={12} aria-hidden />
@@ -696,6 +703,7 @@ export default function StrokesPlay(): JSX.Element {
             <span className="text-xs text-muted">회</span>
           </div>
         </div>
+        </details>
 
       </PageShell>
     </div>

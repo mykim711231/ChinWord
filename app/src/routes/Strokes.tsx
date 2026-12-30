@@ -41,17 +41,17 @@ export default function Strokes(): JSX.Element {
 
   return (
     <PageShell>
-      <TopBar title="필순" />
+      <TopBar title="한자 필순 연습" />
 
       <p className="text-xs text-muted mt-1 mb-3 px-1">
-        선택한 범위의 한자를 순서대로 그립니다.
-        표시·반복 횟수·재생 방식은 그리기 화면에서 조절할 수 있습니다.
+        한자를 획순대로 그리는 모습을 보고 발음을 들어요.
+        연습할 범위를 고른 뒤 시작하세요.
       </p>
 
       {/* 범위 */}
       <section className="card">
-        <label htmlFor="strokes-scope" className="block text-xs text-muted mb-1">
-          범위
+        <label htmlFor="strokes-scope" className="block text-sm font-semibold mb-1">
+          연습 범위
         </label>
         <ScopeSelect id="strokes-scope" value={scope} options={scopeOptions} onChange={setScope} />
       </section>
@@ -68,7 +68,7 @@ export default function Strokes(): JSX.Element {
 
       <div className="mt-4 flex items-center justify-between px-1">
         <div className="text-sm">
-          학습 대상: <span className="font-semibold">{count}</span>개
+          연습할 단어 <span className="font-semibold">{count.toLocaleString()}</span>개
         </div>
         <button
           type="button"
@@ -77,9 +77,18 @@ export default function Strokes(): JSX.Element {
           className="btn-primary inline-flex items-center gap-1 disabled:opacity-40"
         >
           <PenLine size={16} aria-hidden />
-          <span>시작</span>
+          <span>필순 연습 시작</span>
         </button>
       </div>
+      {!canStart ? (
+        <div className="mt-2 text-sm text-muted">
+          <p role="status">선택한 범위에 연습할 항목이 없어요.</p>
+          <button type="button" className="btn-ghost mt-1 text-primary"
+            onClick={() => { setScope({ kind: "all" }); setDeckFilter("all"); }}>
+            전체 범위에서 연습하기
+          </button>
+        </div>
+      ) : null}
     </PageShell>
   );
 }
