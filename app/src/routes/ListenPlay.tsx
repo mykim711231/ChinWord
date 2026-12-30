@@ -41,7 +41,7 @@ export default function ListenPlay(): JSX.Element {
   const navigate = useNavigate();
   const {
     scope, area, display, intervalSec, repeats, loop, shuffle, deckFilter,
-    contentMode, readExampleKorean, examplePauseSec,
+    contentMode, examplePauseSec,
     setDisplay, setIntervalSec, setRepeats, setLoop, setShuffle,
   } = useListen();
   const ttsRate = useSettings((s) => s.ttsRate);
@@ -170,7 +170,7 @@ export default function ListenPlay(): JSX.Element {
           await speakAsync(example.zh, { rate: rateRef.current, signal: ac.signal });
         } catch { /* ignore */ }
         if (ac.signal.aborted) return;
-        if (readExampleKorean && displayRef.current.korean && example.ko) {
+        if (readKoreanRef.current && displayRef.current.korean && example.ko) {
           await wait(300, ac);
           if (ac.signal.aborted) return;
           try {
@@ -198,7 +198,7 @@ export default function ListenPlay(): JSX.Element {
     void run();
     return () => { ac.abort(); cancelSpeak(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, queue, index, rep, playing, finished, wait, contentMode, readExampleKorean, examplePauseSec, restartKey]);
+  }, [hydrated, queue, index, rep, playing, finished, wait, contentMode, examplePauseSec, restartKey]);
 
   useEffect(() => () => { acRef.current?.abort(); cancelSpeak(); }, []);
   useEffect(() => onPlaybackExit(() => {

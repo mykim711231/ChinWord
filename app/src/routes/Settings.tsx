@@ -276,8 +276,6 @@ export default function Settings() {
   const setFcAutoExample = useFlashcards((f) => f.setAutoExample);
   const listenMode = useListen((l) => l.contentMode);
   const setListenMode = useListen((l) => l.setContentMode);
-  const listenReadExample = useListen((l) => l.readExampleKorean);
-  const setListenReadExample = useListen((l) => l.setReadExampleKorean);
   const examplePause = useListen((l) => l.examplePauseSec);
   const setExamplePause = useListen((l) => l.setExamplePauseSec);
   // 모달 alert() 대신 비차단적 토스트. 캐시 정리 후 사용자가 흐름을 잃지 않도록
@@ -540,13 +538,6 @@ export default function Settings() {
                 className="w-32"
               />
             </Row>
-            <Row label="예문 번역 읽기" hint="이어듣기에서 한국어 표시가 켜져 있으면 예문 번역도 읽어요.">
-              <SegmentedButtons<"on" | "off">
-                value={listenReadExample ? "on" : "off"}
-                options={[{ value: "on", label: "켜짐" }, { value: "off", label: "꺼짐" }]}
-                onChange={(v) => setListenReadExample(v === "on")}
-              />
-            </Row>
           </>
         ) : null}
 
@@ -669,7 +660,7 @@ export default function Settings() {
         <VoiceDiagnostic rate={s.ttsRate} voiceMode={s.voiceMode} />
 
         <SectionHeader title="한국어 뜻 읽기" />
-        <Row label="이어듣기·필순·단어장에서 한국어 뜻 읽기" hint="중국어를 읽은 뒤 한국어 뜻을 이어서 읽어요.">
+        <Row label="이어듣기·필순·단어장에서 한국어 뜻 읽기" hint="중국어를 읽은 뒤 한국어 뜻을 이어서 읽어요. 예문을 들을 때는 예문 번역도 읽어요.">
           <SegmentedButtons<"on" | "off">
             value={s.readKorean ? "on" : "off"}
             options={[

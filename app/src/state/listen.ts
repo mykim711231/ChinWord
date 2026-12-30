@@ -31,8 +31,6 @@ type State = {
   area: ListenArea;
   display: ListenDisplay;
   contentMode: ListenContentMode;
-  /** 예문 번역을 중국어 예문 뒤에 읽기. */
-  readExampleKorean: boolean;
   /** 예문 뒤 따라 말하기 시간(초). */
   examplePauseSec: number;
   /** seconds between cards (이어듣기), 0.3 ~ 5.0 */
@@ -56,7 +54,6 @@ type Actions = {
   setArea: (v: Partial<ListenArea>) => void;
   setDisplay: (v: Partial<ListenDisplay>) => void;
   setContentMode: (v: ListenContentMode) => void;
-  setReadExampleKorean: (v: boolean) => void;
   setExamplePauseSec: (v: number) => void;
   setIntervalSec: (v: number) => void;
   setRepeats: (v: number) => void;
@@ -75,7 +72,6 @@ export const useListen = create<State & Actions>()(
       area: { vocab: true, idiom: true },
       display: { hanzi: true, pinyin: true, korean: true },
       contentMode: "word",
-      readExampleKorean: false,
       examplePauseSec: 0,
       intervalSec: 1.2,
       repeats: 1,
@@ -89,7 +85,6 @@ export const useListen = create<State & Actions>()(
       setArea: (v) => set((s) => ({ area: { ...s.area, ...v } })),
       setDisplay: (v) => set((s) => ({ display: { ...s.display, ...v } })),
       setContentMode: (v) => set({ contentMode: v }),
-      setReadExampleKorean: (v) => set({ readExampleKorean: v }),
       setExamplePauseSec: (v) => set({ examplePauseSec: Math.max(0, Math.min(5, Number.isFinite(v) ? v : 0)) }),
       setIntervalSec: (v) =>
         set({ intervalSec: Math.max(0.3, Math.min(5, v)) }),
@@ -116,7 +111,6 @@ export const useListen = create<State & Actions>()(
           loop: typeof s.loop === "boolean" ? s.loop : false,
           shuffle: typeof s.shuffle === "boolean" ? s.shuffle : false,
           contentMode: s.contentMode === "word-example" || s.contentMode === "example" ? s.contentMode : "word",
-          readExampleKorean: typeof s.readExampleKorean === "boolean" ? s.readExampleKorean : false,
           examplePauseSec: typeof s.examplePauseSec === "number" && Number.isFinite(s.examplePauseSec)
             ? Math.max(0, Math.min(5, s.examplePauseSec)) : 0,
         } as State;
