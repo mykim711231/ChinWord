@@ -23,11 +23,13 @@ export function SpeakerButton({
   pinyin,
   className,
   label = "발음 듣기",
+  visibleLabel,
 }: {
   text: string;
   pinyin?: string;
   className?: string;
   label?: string;
+  visibleLabel?: string;
 }) {
   const rate = useSettings((s) => s.ttsRate);
   // pinyin 은 zh 음성팩 미설치 환경의 last-resort 폴백.
@@ -80,7 +82,9 @@ export function SpeakerButton({
       }}
       className={
         className ??
-        "inline-flex items-center justify-center w-11 h-11 rounded-lg text-fg hover:bg-primary-soft active:bg-primary-soft aria-pressed:bg-primary-soft"
+        (visibleLabel
+          ? "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-primary hover:bg-primary-soft aria-pressed:bg-primary-soft"
+          : "inline-flex items-center justify-center w-11 h-11 rounded-lg text-fg hover:bg-primary-soft active:bg-primary-soft aria-pressed:bg-primary-soft")
       }
       aria-label={speaking ? "재생 중단" : label}
       aria-pressed={speaking}
@@ -91,6 +95,7 @@ export function SpeakerButton({
       ) : (
         <Volume2 size={20} aria-hidden />
       )}
+      {visibleLabel ? <span>{speaking ? "멈추기" : visibleLabel}</span> : null}
     </button>
   );
 }

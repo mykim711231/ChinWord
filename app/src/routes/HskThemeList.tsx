@@ -544,6 +544,8 @@ function VocabEntrySection({
         <FavStar id={entry.id} />
       </div>
 
+      {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
+
       {/* 한자 풀이 + HSK 등급 + 필순 자세히
           인라인 필순(InlineStrokes)은 전용 페이지(/strokes/:id)와 중복이라 제거,
           헤더 우측의 "필순 자세히" 링크로만 진입한다. */}
@@ -597,7 +599,6 @@ function VocabEntrySection({
           ) : null}
         </details>
       ) : null}
-      {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
     </section>
   );
 }
