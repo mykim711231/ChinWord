@@ -6,7 +6,7 @@ import { PageShell } from "@/components/PageShell";
 import { FavStar } from "@/components/FavStar";
 import { SpeakerButton } from "@/components/SpeakerButton";
 import { hskThemesByTier } from "@/lib/hsk-themes";
-import { DoneBadge } from "@/components/DoneBadge";
+import { ThemeChooser } from "@/components/ThemeChooser";
 import type { VocabEntry } from "@/types";
 
 const PAGE_SIZE = 50;
@@ -96,29 +96,14 @@ function BasicTier() {
             <div className="text-left">
               <div className="font-semibold text-sm">전체 보기</div>
               <div className="text-[11px] text-muted mt-0.5">
-                HSK 1-4급 {allEntries.length.toLocaleString()}개 평면 리스트
+                HSK 1-4급 {allEntries.length.toLocaleString()}개를 한 목록으로 보기
               </div>
             </div>
           </div>
-          <span className="text-sm text-primary">시작 →</span>
+          <span className="text-sm text-primary">목록 보기 →</span>
         </button>
 
-        <ul className="mt-3 grid grid-cols-2 gap-2">
-          {themes.map((t) => (
-            <li key={t.id}>
-              <Link
-                to={`/vocab/theme/${t.id}`}
-                className="card relative flex flex-col items-center text-center py-4 hover:shadow-lg transition"
-              >
-                <div className="font-medium text-sm">{t.title}</div>
-                <DoneBadge id={t.id} />
-                <div className="text-[10px] text-muted mt-0.5">
-                  {t.entries.length}개
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ThemeChooser themes={themes} />
       </PageShell>
     );
   }
@@ -192,29 +177,14 @@ function MidTier() {
             <div className="text-left">
               <div className="font-semibold text-sm">전체 보기</div>
               <div className="text-[11px] text-muted mt-0.5">
-                HSK 5급 {allEntries.length.toLocaleString()}개 평면 리스트
+                HSK 5급 {allEntries.length.toLocaleString()}개를 한 목록으로 보기
               </div>
             </div>
           </div>
-          <span className="text-sm text-primary">시작 →</span>
+          <span className="text-sm text-primary">목록 보기 →</span>
         </button>
 
-        <ul className="mt-3 grid grid-cols-2 gap-2">
-          {themes.map((t) => (
-            <li key={t.id}>
-              <Link
-                to={`/vocab/theme/${t.id}`}
-                className="card relative flex flex-col items-center text-center py-4 hover:shadow-lg transition"
-              >
-                <div className="font-medium text-sm">{t.title}</div>
-                <DoneBadge id={t.id} />
-                <div className="text-[10px] text-muted mt-0.5">
-                  {t.entries.length}개
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ThemeChooser themes={themes} />
       </PageShell>
     );
   }
@@ -307,29 +277,14 @@ function AdvTier() {
           <div className="text-left">
             <div className="font-semibold text-sm">전체 보기</div>
             <div className="text-[11px] text-muted mt-0.5">
-              HSK 6-9급 {allEntries.length.toLocaleString()}개 평면 리스트
+              HSK 6-9급 {allEntries.length.toLocaleString()}개를 한 목록으로 보기
             </div>
           </div>
         </div>
-        <span className="text-sm text-primary">시작 →</span>
+        <span className="text-sm text-primary">목록 보기 →</span>
       </button>
 
-      <ul className="mt-3 grid grid-cols-2 gap-2">
-        {themes.map((g) => (
-          <li key={g.id}>
-            <Link
-              to={`/vocab/theme/${g.id}`}
-              className="card relative flex flex-col items-center text-center py-4 hover:shadow-lg transition"
-            >
-              <div className="font-medium text-sm">{g.title}</div>
-                <DoneBadge id={g.id} />
-              <div className="text-[10px] text-muted mt-0.5">
-                {g.entries.length}개
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ThemeChooser themes={themes} />
     </PageShell>
   );
 }
@@ -408,6 +363,7 @@ function TierFrame({
         <input
           type="search"
           inputMode="search"
+          aria-label="이 수준의 한자, 병음, 뜻 검색"
           placeholder="검색 (한자·병음·뜻)"
           value={filter}
           onChange={(e) => onFilter(e.target.value)}

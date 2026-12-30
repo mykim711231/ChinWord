@@ -19,6 +19,7 @@ import {
 } from "@/lib/learningListening";
 import { useReview } from "@/state/review";
 import { useThemeDone } from "@/state/themeDone";
+import { useStoreHydrated } from "@/lib/useHydrated";
 import { Check } from "lucide-react";
 import { useSettings, type DisplayMode } from "@/state/settings";
 import {
@@ -68,6 +69,11 @@ export default function HskThemeList() {
   const [revealed, setRevealed] = useState(false);
   const [learnDone, setLearnDone] = useState(false);
   const doneIds = useThemeDone((s) => s.doneIds);
+  const setLastTheme = useThemeDone((s) => s.setLastTheme);
+  const themeStateReady = useStoreHydrated(useThemeDone);
+  useEffect(() => {
+    if (themeStateReady && group?.id) setLastTheme(group.id);
+  }, [themeStateReady, group?.id, setLastTheme]);
   const markDone = useThemeDone((s) => s.markDone);
   const toggleDone = useThemeDone((s) => s.toggleDone);
   const themeDone = groupId ? Boolean(doneIds[groupId]) : false;

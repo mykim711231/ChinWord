@@ -12,6 +12,7 @@
 import vocabMeta from "@/data/vocab-meta.json";
 
 type ThemeMeta = { id: string; title: string; count: number };
+export type VocabTier = "basic" | "mid" | "adv";
 
 type RawVocabMeta = {
   buildHash: string;
@@ -35,4 +36,19 @@ export function idiomTotalCount(): number {
 /** 고사성어 그룹 수. */
 export function idiomGroupCount(): number {
   return M.hskThemes.idioms.length;
+}
+
+/** 실제 단어장에 표시되는 테마만 집계한다. 원본 HSK 전체 목록과 구분한다. */
+export function themeTierSummary(tier: VocabTier) {
+  const groups = M.hskThemes[tier].filter((g) => g.count > 0);
+  return { groups, count: groups.reduce((sum, g) => sum + g.count, 0) };
+}
+
+export function findThemeMeta(id: string | null | undefined) {
+  if (!id) return undefined;
+  for (const tier of ["basic", "mid", "adv"] as const) {
+    const group = M.hskThemes[tier].find((g) => g.id === id && g.count > 0);
+    if (group) return { ...group, tier };
+  }
+  return undefined;
 }

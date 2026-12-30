@@ -1,42 +1,25 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useMemo } from "react";
-import {
-  ChevronRight,
-  Sprout,
-  Building2,
-  Mountain,
-  Headphones,
-} from "lucide-react";
+import { ChevronRight, Headphones } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { PageShell } from "@/components/PageShell";
-import { hskLevelSummaries, type HskLevelSummary } from "@/lib/hsk-meta";
-import { buildListenQueue } from "@/lib/content";
+import { themeTierSummary } from "@/lib/vocab-meta";
+import { useThemeDone } from "@/state/themeDone";
+import { useStoreHydrated } from "@/lib/useHydrated";
 import { useListen } from "@/state/listen";
+import { unlock } from "@/lib/tts";
 
-/**
- * 단어장 랜딩 — /vocab
- *
- * HSK 3-tier (기초/중급/고급) 단어 그룹.
- * 성어는 별도 탭(/vocab/idioms)으로 분리.
- */
+const TIERS = [
+  { id: "basic", title: "기초", subtitle: "HSK 1–4급", description: "일상 회화의 기초" },
+  { id: "mid", title: "중급", subtitle: "HSK 5급", description: "주제별 어휘 확장" },
+  { id: "adv", title: "고급", subtitle: "HSK 6–9급", description: "빈도별 심화 어휘" },
+] as const;
+
 export default function VocabHub() {
-  const levels = hskLevelSummaries();
-  const tiers = useMemo(() => buildTiers(levels), [levels]);
-  const totalAll = tiers.reduce((s, t) => s + t.total, 0);
-  const translatedAll = tiers.reduce((s, t) => s + t.translated, 0);
-  const pctAll =
-    totalAll === 0 ? 0 : Math.round((translatedAll / totalAll) * 100);
-
   const navigate = useNavigate();
-
-  const totalListen = useMemo(
-    () =>
-      buildListenQueue({
-        scope: { kind: "all" },
-        area: { vocab: true, idiom: false },
-      }).length,
-    [],
-  );
+  const done = useThemeDone((s) => s.doneIds);
+  const ready = useStoreHydrated(useThemeDone);
+  const tiers = TIERS.map((tier) => ({ ...tier, ...themeTierSummary(tier.id) }));
+  const total = tiers.reduce((sum, tier) => sum + tier.count, 0);
 
   function startAllListen() {
     const s = useListen.getState();
@@ -47,153 +30,43 @@ export default function VocabHub() {
     s.setShuffle(false);
     s.setLoop(false);
     s.setRepeats(1);
+    unlock();
     navigate("/listen/play");
   }
 
   return (
     <PageShell>
-      <TopBar
-        title="단어장"
-        subtitle={`HSK 3.0 · ${totalAll.toLocaleString()}개`}
-      />
-
-      {pctAll < 100 ? (
-        <div className="mt-2 text-xs text-muted px-1">
-          한국어 번역 진행도:{" "}
-          <span className="text-fg font-medium">{pctAll}%</span> (
-          {translatedAll.toLocaleString()}/{totalAll.toLocaleString()})
-          <span className="block mt-0.5">
-            미번역 항목은 영문(영) 표시로 노출됩니다.
-          </span>
-        </div>
-      ) : null}
-
-      {/* 전체 이어듣기 CTA */}
-      <button
-        type="button"
-        onClick={startAllListen}
-        disabled={totalListen === 0}
-        className="mt-3 card w-full flex items-center justify-between hover:shadow-lg transition disabled:opacity-50"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary-soft inline-flex items-center justify-center">
-            <Headphones size={18} aria-hidden className="text-primary" />
-          </div>
-          <div className="text-left">
-            <div className="font-semibold">전체 이어듣기</div>
-            <div className="text-xs text-muted mt-0.5">
-              단어 {totalListen.toLocaleString()}개를 순서대로 재생
-            </div>
-          </div>
-        </div>
-        <span className="text-sm text-primary">시작 →</span>
-      </button>
-
-      {/* HSK Tier 카드 */}
+      <TopBar title="단어장" subtitle={`테마 단어 ${total.toLocaleString()}개`} />
+      <p className="mt-2 text-sm text-muted">수준을 고른 다음 원하는 테마를 열어 학습하세요.</p>
       <ul className="mt-4 space-y-3">
-        {tiers.map((t) => {
-          const pct =
-            t.total === 0
-              ? 0
-              : Math.round((t.translated / t.total) * 100);
-          const Icon = t.icon;
+        {tiers.map((tier) => {
+          const completed = tier.groups.filter((g) => done[g.id]).length;
           return (
-            <li key={t.id}>
-              <Link
-                to={`/vocab/${t.id}`}
-                className="card flex items-center gap-3 hover:shadow-lg transition"
-                aria-label={`${t.title} ${t.total}개 단어 보기`}
-              >
-                <div className="w-11 h-11 rounded-lg bg-primary-soft inline-flex items-center justify-center flex-none">
-                  <Icon size={20} aria-hidden className="text-primary" />
-                </div>
+            <li key={tier.id}>
+              <Link to={`/vocab/${tier.id}`} className="card flex items-center gap-3 hover:shadow-lg">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline flex-wrap gap-x-2">
-                    <span className="font-semibold text-base">{t.title}</span>
-                    <span className="text-xs text-muted">{t.subtitle}</span>
-                  </div>
-                  <div className="text-xs text-muted mt-0.5">{t.tagline}</div>
-                  <div
-                    className="mt-2 h-1.5 rounded-full bg-divider overflow-hidden"
-                    role="progressbar"
-                    aria-valuenow={pct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`번역 진행도 ${pct}%`}
-                  >
-                    <div
-                      className="h-full bg-primary transition-all"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <div className="mt-1 text-[11px] text-muted tabular-nums">
-                    {t.total.toLocaleString()}개 · 번역 {pct}%
+                  <div className="font-semibold">{tier.title} · {tier.subtitle}</div>
+                  <div className="mt-0.5 text-sm text-muted">{tier.description}</div>
+                  <div className="mt-2 text-xs text-muted">
+                    {tier.groups.length}개 테마 · {tier.count.toLocaleString()}개 단어
+                    {ready ? ` · 완료 ${completed}/${tier.groups.length} 테마` : ""}
                   </div>
                 </div>
-                <ChevronRight
-                  size={18}
-                  aria-hidden
-                  className="text-muted flex-none"
-                />
+                <ChevronRight size={19} aria-hidden className="shrink-0 text-primary" />
               </Link>
             </li>
           );
         })}
       </ul>
+      <button type="button" onClick={startAllListen} disabled={!total}
+        className="card mt-4 flex w-full items-center gap-3 text-left hover:shadow-lg disabled:opacity-50">
+        <Headphones size={21} aria-hidden className="shrink-0 text-primary" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">전체 단어 듣기</span>
+          <span className="mt-0.5 block text-xs text-muted">{total.toLocaleString()}개 단어를 순서대로 한 번 들어요.</span>
+        </span>
+        <ChevronRight size={18} aria-hidden className="shrink-0 text-primary" />
+      </button>
     </PageShell>
   );
-}
-
-type TierCard = {
-  id: "basic" | "mid" | "adv";
-  title: string;
-  subtitle: string;
-  tagline: string;
-  icon: typeof Sprout;
-  total: number;
-  translated: number;
-};
-
-function buildTiers(levels: HskLevelSummary[]): TierCard[] {
-  const byLv = new Map(levels.map((l) => [l.level, l]));
-  function sum(lvs: number[]): { total: number; translated: number } {
-    let total = 0;
-    let translated = 0;
-    for (const lv of lvs) {
-      const l = byLv.get(lv as 1 | 2 | 3 | 4 | 5 | 6 | 7);
-      if (!l) continue;
-      total += l.total;
-      translated += l.translated;
-    }
-    return { total, translated };
-  }
-  const basic = sum([1, 2, 3, 4]);
-  const mid = sum([5]);
-  const adv = sum([6, 7]);
-  return [
-    {
-      id: "basic",
-      title: "기초",
-      subtitle: "HSK 1-4급",
-      tagline: "일상 회화의 뼈대",
-      icon: Sprout,
-      ...basic,
-    },
-    {
-      id: "mid",
-      title: "중급",
-      subtitle: "HSK 5급",
-      tagline: "주제별 어휘 확장",
-      icon: Building2,
-      ...mid,
-    },
-    {
-      id: "adv",
-      title: "고급",
-      subtitle: "HSK 6-9급",
-      tagline: "빈도·도메인별 심화",
-      icon: Mountain,
-      ...adv,
-    },
-  ];
 }
