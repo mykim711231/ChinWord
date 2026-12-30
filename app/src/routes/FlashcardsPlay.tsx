@@ -94,6 +94,7 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
   const gradingRef = useRef(false);
   useEffect(() => {
     gradingRef.current = false;
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, [cursor]);
 
   /**
@@ -324,7 +325,7 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
                 <>
                   <div lang="zh-Latn-pinyin" className="pinyin-text text-base">{entry.pinyin}</div>
                   <div className="text-base mt-1">{entry.meaning}</div>
-                  <div className="text-xs text-muted">[{entry.pos}]</div>
+                  {entry.pos ? <div className="text-xs text-muted">[{entry.pos}]</div> : null}
                 </>
               ) : null}
               <SpeakerButton text={entry.word} pinyin={entry.pinyin} />
@@ -333,7 +334,7 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
             // 뜻 → 한자
             <>
               <div className="text-2xl font-semibold">{entry.meaning}</div>
-              <div className="text-xs text-muted">[{entry.pos}]</div>
+              {entry.pos ? <div className="text-xs text-muted">[{entry.pos}]</div> : null}
               {revealed ? (
                 <>
                   <div lang="zh-Latn-pinyin" className="pinyin-text mt-2">{entry.pinyin}</div>
@@ -343,15 +344,19 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
               ) : null}
             </>
           )}
-          {revealed && showExample && entry.example ? (
-            <div className="w-full border-t border-divider pt-2 text-left">
-              <ExampleSentence example={entry.example} />
-            </div>
-          ) : null}
         </div>
+
+        {revealed && showExample && entry.example ? (
+          <section aria-label="정답 예문" className="card mt-3 text-left">
+            <ExampleSentence example={entry.example} word={entry.word} />
+          </section>
+        ) : null}
 
         {!revealed ? (
           <div className="mt-5 flex flex-col gap-2">
+            <p className="text-center text-sm text-muted">
+              {hanziFront ? "뜻을 떠올린 뒤 답을 확인하세요." : "중국어를 떠올린 뒤 답을 확인하세요."}
+            </p>
             <button
               type="button"
               className="btn-primary w-full"
@@ -368,7 +373,11 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
             </button>
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="h-24" aria-hidden />
+        )}
+        {revealed ? (
+          <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-40 border-t border-divider bg-surface shadow-lg">
+          <div className="mx-auto grid max-w-screen-sm grid-cols-2 gap-3 px-4 py-2">
             <button
               type="button"
               className="btn-ghost border border-divider flex items-center justify-center gap-2 py-3"
@@ -388,7 +397,8 @@ function Player({ area }: { area: AreaKind }): JSX.Element {
               <span>알아요</span>
             </button>
           </div>
-        )}
+          </div>
+        ) : null}
       </PageShell>
     </div>
   );
