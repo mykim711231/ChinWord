@@ -244,16 +244,14 @@ export default function HskThemeList() {
     const offset = checkpoint.current?.type === "all" ? checkpoint.current.index : 0;
     checkpoint.current = null;
     setFilter("");
-    // 예문을 선택하면 단어와 예문을 순서대로 읽고, 한국어 뜻은 단어 기준으로 읽는다.
+    // 순서: 중국어 단어 → 한국어 뜻 → (예문 선택 시) 중국어 예문 → 한국어 예문.
     const items = group.entries.slice(offset).flatMap((entry, i) => {
       const index = offset + i;
       const example = includeExamples ? entry.example?.zh.trim() : "";
+      const word = { zh: entry.word || entry.pinyin, ko: entry.meaning, index, example: false };
       return example
-        ? [
-            { zh: entry.word || entry.pinyin, ko: undefined, index, example: false },
-            { zh: example, ko: entry.meaning, index, example: true },
-          ]
-        : [{ zh: entry.word || entry.pinyin, ko: entry.meaning, index, example: false }];
+        ? [word, { zh: example, ko: entry.example?.ko, index, example: true }]
+        : [word];
     });
     try {
       await speakSequenceWithKorean(
@@ -355,7 +353,7 @@ export default function HskThemeList() {
               단어 뒤에 예문도 듣기
             </label>
             <p className="text-xs text-muted">
-              {includeExamples ? "단어 → 예문 → 다음 단어" : "단어 → 다음 단어"}
+              {includeExamples ? "단어 → 뜻 → 예문 → 예문 뜻 → 다음 단어" : "단어 → 뜻 → 다음 단어"}
               {includeExamples ? " · 예문이 없으면 단어만 읽어요." : null}
             </p>
             <button
