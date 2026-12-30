@@ -246,81 +246,85 @@ export function useGroupListening({
 
 export type GroupListening = ReturnType<typeof useGroupListening>;
 
+export function DoneToggle({ listening }: { listening: GroupListening }) {
+  const { groupId, themeDone, toggleDone } = listening;
+  return (
+    <button
+      type="button"
+      onClick={() => groupId && toggleDone(groupId)}
+      aria-pressed={themeDone}
+      className={
+        "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold " +
+        (themeDone ? "bg-primary text-white border-primary" : "border-divider text-fg")
+      }
+    >
+      <Check size={14} aria-hidden />
+      {themeDone ? "학습 완료" : "완료 표시"}
+    </button>
+  );
+}
+
 export function GroupListeningPanels({
   listening,
   noun,
-  scopeLabel,
 }: {
   listening: GroupListening;
   noun: "단어" | "성어";
-  scopeLabel: "이 테마" | "이 과";
 }) {
   const {
-    groupId, total, playing, playIndex, learn, learnDone, themeDone, toggleDone,
+    total, playing, playIndex, learn, learnDone,
     learnMode, chooseLearnMode, includeExamples, setIncludeExamples,
     playAll, playLearning, stopAll,
   } = listening;
   const particle = "를"; // 단어·성어 모두 받침이 없다.
   const unit = noun;
+  const modes = [
+    { value: "custom", title: "맞춤 학습", description: "묶음별로 따라 말하고, 모르는 항목을 더 복습해요." },
+    { value: "round", title: `전체 ${noun}${particle} 5바퀴`, description: `모든 ${noun}${particle} 한 번씩 듣고, 표시를 바꿔 다시 돌아요.` },
+    { value: "word", title: `한 ${noun}씩 5번`, description: `5단계로 연습한 뒤 다음 ${noun}로 넘어가요.` },
+  ] satisfies { value: LearnMode; title: string; description: string }[];
+  const modeTitle = modes.find((mode) => mode.value === learnMode)?.title ?? "";
+  const playButton =
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-primary px-3 text-sm font-semibold text-primary disabled:opacity-40";
 
   return (
     <>
-          <div className="mt-2 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => groupId && toggleDone(groupId)}
-              aria-pressed={themeDone}
-              className={
-                "inline-flex items-center gap-1.5 rounded-full border text-sm font-semibold px-3 py-1.5 " +
-                (themeDone ? "bg-primary text-white border-primary" : "border-divider text-fg")
-              }
-            >
-              <Check size={14} aria-hidden />
-              {themeDone ? "학습 완료 (눌러서 미완료)" : "학습 완료로 표시"}
-            </button>
-          </div>
-
-          <section className="mt-3 rounded-btn border border-divider bg-surface p-3" aria-label="전체 듣기">
-            <h2 className="text-sm font-semibold">전체 듣기</h2>
-            <p className="mt-1 text-xs text-muted">{scopeLabel}의 {noun}{particle} 처음부터 차례대로 들어요.</p>
-            <label className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={includeExamples}
-                disabled={playing || learn !== null}
-                onChange={(event) => setIncludeExamples(event.target.checked)}
-                className="h-4 w-4 accent-primary"
-              />
-              {noun} 뒤에 예문도 듣기
-            </label>
-            <p className="text-xs text-muted">
-              {includeExamples ? `${noun} → 뜻 → 예문 → 예문 뜻 → 다음 ${noun}` : `${noun} → 뜻 → 다음 ${noun}`}
-              {includeExamples ? ` · 예문이 없으면 ${noun}만 읽어요.` : null}
-            </p>
-            <button
-              type="button"
-              onClick={playAll}
-              disabled={learn !== null}
-              aria-pressed={playing}
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary text-primary text-sm font-semibold px-4 py-2 disabled:opacity-40"
-            >
-              {playing ? (
-                <Square size={14} aria-hidden />
-              ) : (
-                <Play size={14} aria-hidden />
-              )}
-              {playing ? "멈추기" : `${noun} 전체 듣기`}
-            </button>
-          </section>
-          <div className="mt-3 rounded-btn border border-divider bg-surface p-3">
+          <section className="mt-3" aria-label="듣기">
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={playAll} disabled={learn !== null} aria-pressed={playing} className={playButton}>
+                {playing ? <Square size={14} aria-hidden /> : <Play size={14} aria-hidden />}
+                {playing ? "멈추기" : `${noun} 전체 듣기`}
+              </button>
+              <button type="button" onClick={playLearning} disabled={playing} aria-pressed={learn !== null} className={playButton}>
+                {learn ? <Square size={14} aria-hidden /> : <Repeat size={14} aria-hidden />}
+                {learn ? "학습 듣기 멈추기" : `${noun} 학습 듣기`}
+              </button>
+            </div>
+            <details className="mt-2 rounded-btn border border-divider bg-surface px-3">
+              <summary className="cursor-pointer py-3 text-sm">
+                <span className="font-medium">듣기 설정</span>
+                <span className="text-xs text-muted"> · {includeExamples ? "예문 포함" : "예문 제외"} · {modeTitle}</span>
+              </summary>
+              <div className="pb-3">
+                <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={includeExamples}
+                    disabled={playing || learn !== null}
+                    onChange={(event) => setIncludeExamples(event.target.checked)}
+                    className="h-4 w-4 accent-primary"
+                  />
+                  전체 듣기에 예문도 포함
+                </label>
+                <p className="mb-3 text-xs text-muted">
+                  {includeExamples
+                    ? `${noun} → 뜻 → 예문 → 예문 뜻 → 다음 ${noun} · 예문이 없으면 ${noun}만 읽어요.`
+                    : `${noun} → 뜻 → 다음 ${noun}`}
+                </p>
             <fieldset disabled={learn !== null}>
               <legend className="px-1 text-sm font-semibold">어떻게 연습할까요?</legend>
               <div className="space-y-2">
-                {([
-                  { value: "custom", title: "맞춤 학습", description: "묶음별로 따라 말하고, 모르는 항목을 더 복습해요." },
-                  { value: "round", title: `전체 ${noun}${particle} 5바퀴`, description: `모든 ${noun}${particle} 한 번씩 듣고, 표시를 바꿔 다시 돌아요.` },
-                  { value: "word", title: `한 ${noun}씩 5번`, description: `5단계로 연습한 뒤 다음 ${noun}로 넘어가요.` },
-                ] satisfies { value: LearnMode; title: string; description: string }[]).map((mode) => (
+                {modes.map((mode) => (
                   <label key={mode.value} className={
                     "flex items-start gap-3 rounded-btn border px-3 py-2.5 " +
                     (learnMode === mode.value ? "border-primary bg-primary-soft/40" : "border-divider")
@@ -336,8 +340,8 @@ export function GroupListeningPanels({
                 ))}
               </div>
             </fieldset>
-            <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-medium text-primary">선택한 방식의 재생 순서 보기</summary>
+            <details className="text-sm">
+              <summary className="cursor-pointer py-3 font-medium text-primary">선택한 방식의 재생 순서 보기</summary>
               {learnMode === "custom" ? (
                 <p className="mt-2 text-xs text-muted">묶음 듣기 → 뜻·소리 떠올리기 → 모르는 항목 추가 복습. 여러 묶음이면 마지막에 전체를 복습해요.</p>
               ) : (
@@ -353,23 +357,10 @@ export function GroupListeningPanels({
                 </p>
               ) : null}
             </details>
-            <p className="mt-2 text-xs text-muted">학습 듣기는 {noun} 음성만 재생해요. 예문은 위의 ‘{noun} 전체 듣기’에서 포함할 수 있어요.</p>
-            {learn ? (
-              <p role="status" className="mt-2 text-sm text-primary">
-                {learn.progress} · {learn.label} · {learn.index + 1}/{total}{unit}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              onClick={playLearning}
-              disabled={playing}
-              aria-pressed={learn !== null}
-              className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-40"
-            >
-              {learn ? <Square size={14} aria-hidden /> : <Repeat size={14} aria-hidden />}
-              {learn ? "학습 듣기 멈추기" : `${noun} 학습 듣기`}
-            </button>
-          </div>
+                <p className="text-xs text-muted">학습 듣기는 {noun} 음성만 재생해요.</p>
+              </div>
+            </details>
+          </section>
           {learnDone ? (
             <p role="status" className="mt-2 text-sm text-primary">
               학습 듣기를 마쳤어요. 학습 완료로 표시했어요.
@@ -381,7 +372,7 @@ export function GroupListeningPanels({
                 <span className="text-sm font-medium" role="status">
                   {learn ? `학습 듣기 · ${learn.progress} · ${learn.label}` : "전체 듣기"} · {(learn?.index ?? playIndex ?? 0) + 1}/{total}{unit}
                 </span>
-                <button type="button" onClick={stopAll} className="btn-primary inline-flex items-center gap-2">
+                <button type="button" onClick={stopAll} className="btn-primary inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
                   <Square size={16} aria-hidden /> 멈추기
                 </button>
               </div>

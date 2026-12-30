@@ -7,7 +7,7 @@ import { FavStar } from "@/components/FavStar";
 import { SpeakerButton } from "@/components/SpeakerButton";
 import { WordListExample } from "@/components/WordListExample";
 import { ThemeListNav } from "@/components/ThemeListNav";
-import { GroupListeningPanels, useGroupListening } from "@/components/GroupListening";
+import { DoneToggle, GroupListeningPanels, useGroupListening } from "@/components/GroupListening";
 import type { CaptionDisplay } from "@/lib/learningListening";
 import { useThemeDone } from "@/state/themeDone";
 import { buildListenQueue } from "@/lib/content";
@@ -65,18 +65,6 @@ export default function IdiomList() {
     }, 0);
     return () => window.clearTimeout(t);
   }, [loc.hash, groupId]);
-
-  function startLessonListen(id: string) {
-    const s = useListen.getState();
-    s.setScope({ kind: "theme", groupId: id });
-    s.setArea({ vocab: false, idiom: true });
-    s.setDeckFilter("all");
-    s.setContentMode("word");
-    s.setShuffle(false);
-    s.setLoop(false);
-    s.setRepeats(1);
-    navigate("/listen/play");
-  }
 
   // 전체 보기 모드 — 모든 그룹의 성어를 하나의 리스트로 표시
   const allEntries = useMemo(
@@ -149,26 +137,12 @@ export default function IdiomList() {
           }))}
         />
 
-        <button
-          type="button"
-          onClick={() => startLessonListen(group.id)}
-          className="mt-4 card w-full flex items-center justify-between hover:shadow-lg transition"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-primary-soft inline-flex items-center justify-center">
-              <Headphones size={16} aria-hidden className="text-primary" />
-            </div>
-            <div className="text-left">
-              <div className="font-semibold text-sm">이 과 이어듣기</div>
-              <div className="text-[11px] text-muted mt-0.5">
-                {group.entries.length}개를 순서대로 재생
-              </div>
-            </div>
-          </div>
-          <span className="text-sm text-primary">시작 →</span>
-        </button>
+        <div className="mt-2 flex items-center justify-between gap-2 px-1">
+          <span className="text-xs text-muted">{group.entries.length}개 성어</span>
+          <DoneToggle listening={listening} />
+        </div>
 
-        <GroupListeningPanels listening={listening} noun="성어" scopeLabel="이 과" />
+        <GroupListeningPanels listening={listening} noun="성어" />
 
         <div className="mt-3">
           <input
@@ -352,26 +326,12 @@ function IdiomEntrySection({
         </div>
       ) : null}
 
-      {/* 2) 글자별 풀이 + 필순 자세히
-          인라인 필순(InlineStrokes)은 전용 페이지(/strokes/:id)와 중복이라 제거,
-          헤더 우측의 "필순 자세히" 링크로만 진입한다. */}
-      {full && (entry.charBreakdown.length > 0 || hasHanzi) ? (
-        <div className="mt-4 text-sm">
-          <div className="flex items-baseline justify-between gap-x-2 mb-1">
-            <div className="font-semibold">
-              {entry.charBreakdown.length > 0 ? "글자별 풀이" : ""}
-            </div>
-            {hasHanzi ? (
-              <Link
-                to={`/strokes/${entry.id}`}
-                className="btn-ghost text-sm inline-flex items-center gap-1 shrink-0"
-                aria-label="필순 자세히"
-              >
-                <PenLine size={14} aria-hidden />
-                <span>필순 자세히</span>
-              </Link>
-            ) : null}
-          </div>
+      {/* 2) 글자별 풀이 · 유의어 · 필순 — 본문이 길어지지 않게 접어 둔다. */}
+      {full && (entry.charBreakdown.length > 0 || entry.synonyms.length > 0 || hasHanzi) ? (
+        <details className="mt-2 text-sm">
+          <summary className="cursor-pointer py-3 font-semibold text-primary">
+            글자별 풀이 · 유의어 · 필순
+          </summary>
           {entry.charBreakdown.length > 0 ? (
             <ul className="ml-5 list-disc list-outside marker:text-muted space-y-1">
               {entry.charBreakdown.map((c, i) => (
@@ -383,29 +343,37 @@ function IdiomEntrySection({
               ))}
             </ul>
           ) : null}
-        </div>
-      ) : null}
-
-      {/* 6) 유의어 — 스피커 좌측 정렬, 표시는 원문 그대로. */}
-      {full && entry.synonyms.length > 0 ? (
-        <div className="mt-4 text-sm">
-          <div className="font-semibold mb-1">유의어</div>
-          <ul className="space-y-1">
-            {entry.synonyms.map((s, i) => {
-              const zh = extractZhPrefix(s);
-              return (
-                <li key={i} className="flex items-start gap-2">
-                  <SpeakerButton
-                    text={zh}
-                    label={`${zh} 듣기`}
-                    className="inline-flex items-center justify-center w-7 h-7 min-h-0 rounded text-fg hover:bg-primary-soft active:bg-primary-soft shrink-0"
-                  />
-                  <span className="flex-1">{s}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+          {entry.synonyms.length > 0 ? (
+            <div className="mt-3">
+              <div className="font-semibold mb-1">유의어</div>
+              <ul className="space-y-1">
+                {entry.synonyms.map((s, i) => {
+                  const zh = extractZhPrefix(s);
+                  return (
+                    <li key={i} className="flex items-start gap-2">
+                      <SpeakerButton
+                        text={zh}
+                        label={`${zh} 듣기`}
+                        className="inline-flex items-center justify-center w-7 h-7 min-h-0 rounded text-fg hover:bg-primary-soft active:bg-primary-soft shrink-0"
+                      />
+                      <span className="flex-1">{s}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+          {hasHanzi ? (
+            <Link
+              to={`/strokes/${entry.id}`}
+              className="btn-ghost mt-2 min-h-11 text-sm inline-flex items-center gap-1"
+              aria-label="필순 자세히"
+            >
+              <PenLine size={14} aria-hidden />
+              <span>필순 자세히</span>
+            </Link>
+          ) : null}
+        </details>
       ) : null}
       {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
     </section>

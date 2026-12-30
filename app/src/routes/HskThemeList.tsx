@@ -7,7 +7,7 @@ import { FavStar } from "@/components/FavStar";
 import { SpeakerButton } from "@/components/SpeakerButton";
 import { WordListExample } from "@/components/WordListExample";
 import { ThemeListNav } from "@/components/ThemeListNav";
-import { GroupListeningPanels, useGroupListening } from "@/components/GroupListening";
+import { DoneToggle, GroupListeningPanels, useGroupListening } from "@/components/GroupListening";
 import { splitPinyin } from "@/lib/pinyin";
 import type { CaptionDisplay } from "@/lib/learningListening";
 import { useThemeDone } from "@/state/themeDone";
@@ -119,10 +119,11 @@ export default function HskThemeList() {
         </div>
       ) : (
         <>
-          <div className="mt-2 text-xs text-muted px-1">
-            {group.entries.length}개 단어 · {tierLabel} 테마
+          <div className="mt-2 flex items-center justify-between gap-2 px-1">
+            <span className="text-xs text-muted">{group.entries.length}개 단어 · {tierLabel} 테마</span>
+            <DoneToggle listening={listening} />
           </div>
-          <GroupListeningPanels listening={listening} noun="단어" scopeLabel="이 테마" />
+          <GroupListeningPanels listening={listening} noun="단어" />
           <div className="mt-3">
             <input
               type="search"
@@ -244,7 +245,7 @@ function VocabEntrySection({
           헤더 우측의 "필순 자세히" 링크로만 진입한다. */}
       {full && (entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || entry.hsk2025Level || entry.hskUnverified || hasHanzi) ? (
         <details className="mt-4 text-sm">
-          <summary className="cursor-pointer font-semibold text-primary">한자 풀이 · 필순</summary>
+          <summary className="cursor-pointer py-3 font-semibold text-primary">한자 풀이 · 필순</summary>
           <div className="mb-1 flex items-baseline justify-between gap-x-2">
             <div className="flex items-baseline flex-wrap gap-x-2">
               {entry.hanjaBreakdown.length > 0 || entry.hskLevel > 0 || entry.hsk2025Level || entry.hskUnverified ? (
@@ -271,7 +272,7 @@ function VocabEntrySection({
             {hasHanzi ? (
               <Link
                 to={`/strokes/${entry.id}`}
-                className="btn-ghost text-sm inline-flex items-center gap-1 shrink-0"
+                className="btn-ghost min-h-11 text-sm inline-flex items-center gap-1 shrink-0"
                 aria-label="필순 자세히"
               >
                 <PenLine size={14} aria-hidden />
