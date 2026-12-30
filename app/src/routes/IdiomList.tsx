@@ -6,6 +6,10 @@ import { PageShell } from "@/components/PageShell";
 import { FavStar } from "@/components/FavStar";
 import { SpeakerButton } from "@/components/SpeakerButton";
 import { WordListExample } from "@/components/WordListExample";
+import { ThemeListNav } from "@/components/ThemeListNav";
+import { GroupListeningPanels, useGroupListening } from "@/components/GroupListening";
+import type { CaptionDisplay } from "@/lib/learningListening";
+import { useThemeDone } from "@/state/themeDone";
 import { buildListenQueue } from "@/lib/content";
 import {
   hskThemeIdioms,
@@ -15,6 +19,7 @@ import { extractZhPrefix } from "@/lib/pinyin";
 import { useListen } from "@/state/listen";
 
 const HANZI_RE = /\p{Script=Han}/u;
+const NO_ENTRIES: import("@/types").IdiomEntry[] = [];
 
 export default function IdiomList() {
   const { groupId } = useParams<{ groupId?: string }>();
@@ -30,6 +35,14 @@ export default function IdiomList() {
   const htGroups = useMemo(() => hskThemeIdioms(), []);
 
   const [filter, setFilter] = useState("");
+
+  const doneIds = useThemeDone((s) => s.doneIds);
+  const listening = useGroupListening({
+    groupId,
+    entries: group?.entries ?? NO_ENTRIES,
+    onStart: () => setFilter(""),
+  });
+  const { learn, revealed, activeId, examplePlayingId } = listening;
 
   const totalIdioms = htGroups.reduce((s, g) => s + g.entries.length, 0);
 
@@ -123,28 +136,18 @@ export default function IdiomList() {
       <PageShell>
         <TopBar title={group.title} subtitle={group.titleZh} />
 
-        <nav
-          aria-label="성어 그룹 목록"
-          className="-mx-4 px-4 overflow-x-auto whitespace-nowrap py-2 border-b border-divider sticky top-14 bg-bg/95 backdrop-blur z-20"
-        >
-          <div className="flex gap-2">
-            {htGroups.map((g) => (
-              <Link
-                key={g.id}
-                to={`/vocab/idioms/${g.id}`}
-                aria-current={g.id === groupId ? "page" : undefined}
-                className={
-                  "rounded-chip px-3 py-1 text-sm border " +
-                  (g.id === groupId
-                    ? "bg-primary text-white border-primary"
-                    : "bg-surface text-fg border-divider")
-                }
-              >
-                {g.title}
-              </Link>
-            ))}
-          </div>
-        </nav>
+        <ThemeListNav
+          currentId={group.id}
+          label="성어 그룹 목록"
+          heading="성어 목록"
+          basePath="/vocab/idioms"
+          items={htGroups.map((g) => ({
+            id: g.id,
+            title: g.title,
+            count: g.entries.length,
+            done: Boolean(doneIds[g.id]),
+          }))}
+        />
 
         <button
           type="button"
@@ -165,6 +168,8 @@ export default function IdiomList() {
           <span className="text-sm text-primary">시작 →</span>
         </button>
 
+        <GroupListeningPanels listening={listening} noun="성어" scopeLabel="이 과" />
+
         <div className="mt-3">
           <input
             type="search"
@@ -182,7 +187,14 @@ export default function IdiomList() {
               id={e.id}
               className="scroll-mt-32"
             >
-              <IdiomEntrySection entry={e} ordinal={i + 1} />
+              <IdiomEntrySection
+                entry={e}
+                ordinal={i + 1}
+                display={learn ? (learn.revealAfter && revealed ? undefined : learn.display) : undefined}
+                studyActive={learn !== null}
+                active={activeId === e.id}
+                examplePlaying={examplePlayingId === e.id}
+              />
             </li>
           ))}
           {entries.length === 0 ? (
@@ -271,17 +283,36 @@ export default function IdiomList() {
 function IdiomEntrySection({
   entry,
   ordinal,
+  display,
+  studyActive,
+  active,
+  examplePlaying,
 }: {
   entry: import("@/types").IdiomEntry;
   ordinal: number;
+  /** 학습 듣기 중 회차별 표시 설정 (없으면 모두 표시). */
+  display?: CaptionDisplay;
+  studyActive: boolean;
+  active: boolean;
+  examplePlaying: boolean;
 }) {
+  const showZh = display?.showZh ?? true;
+  const showPinyin = display?.showPinyin ?? true;
+  const showKo = display?.showKo ?? true;
+  // 학습 중 가린 항목이 풀이·예문으로 드러나지 않게 한다.
+  const full = !studyActive || (showZh && showPinyin && showKo);
   const hasHanzi = useMemo(
     () => Array.from(entry.word).some((c) => HANZI_RE.test(c)),
     [entry.word],
   );
 
   return (
-    <section className="py-5">
+    <section
+      className={
+        "py-5 transition-colors " +
+        (active ? "bg-primary-soft/60 ring-2 ring-primary rounded-lg -mx-2 px-2" : "")
+      }
+    >
       {/* 헤더 — 번호 · 스피커 · 간체(병음) [성어] · 즐겨찾기 */}
       <div className="flex items-start gap-2">
         <span className="text-muted tabular-nums font-bold text-base mt-0.5">
@@ -290,19 +321,19 @@ function IdiomEntrySection({
         <SpeakerButton text={entry.word} pinyin={entry.pinyin} />
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline flex-wrap gap-x-2 gap-y-1">
-            <span lang="zh-Hans" className="hanzi-text text-xl leading-tight">{entry.word}</span>
-            <span lang="zh-Latn-pinyin" className="pinyin-text text-sm">({entry.pinyin})</span>
+            <span lang="zh-Hans" className={"hanzi-text text-xl leading-tight" + (showZh ? "" : " invisible")}>{entry.word}</span>
+            <span lang="zh-Latn-pinyin" className={"pinyin-text text-sm" + (showPinyin ? "" : " invisible")}>({entry.pinyin})</span>
             {entry.pos ? (
               <span className="text-xs text-muted">[{entry.pos}]</span>
             ) : null}
           </div>
-          <div className="mt-1 text-base">{entry.meaning}</div>
+          <div className={"mt-1 text-base" + (showKo ? "" : " invisible")}>{entry.meaning}</div>
         </div>
         <FavStar id={entry.id} />
       </div>
 
       {/* 1) 의미 — 유래와 원문을 합쳐 하나의 "의미" 블록으로 표시 */}
-      {entry.origin || entry.sourceText ? (
+      {full && (entry.origin || entry.sourceText) ? (
         <div className="mt-4 text-sm">
           <div className="font-semibold mb-1">의미</div>
           {entry.origin ? (
@@ -324,7 +355,7 @@ function IdiomEntrySection({
       {/* 2) 글자별 풀이 + 필순 자세히
           인라인 필순(InlineStrokes)은 전용 페이지(/strokes/:id)와 중복이라 제거,
           헤더 우측의 "필순 자세히" 링크로만 진입한다. */}
-      {entry.charBreakdown.length > 0 || hasHanzi ? (
+      {full && (entry.charBreakdown.length > 0 || hasHanzi) ? (
         <div className="mt-4 text-sm">
           <div className="flex items-baseline justify-between gap-x-2 mb-1">
             <div className="font-semibold">
@@ -356,7 +387,7 @@ function IdiomEntrySection({
       ) : null}
 
       {/* 6) 유의어 — 스피커 좌측 정렬, 표시는 원문 그대로. */}
-      {entry.synonyms.length > 0 ? (
+      {full && entry.synonyms.length > 0 ? (
         <div className="mt-4 text-sm">
           <div className="font-semibold mb-1">유의어</div>
           <ul className="space-y-1">
@@ -376,7 +407,7 @@ function IdiomEntrySection({
           </ul>
         </div>
       ) : null}
-      {entry.example ? <WordListExample example={entry.example} word={entry.word} /> : null}
+      {full && entry.example ? <WordListExample example={entry.example} word={entry.word} playing={examplePlaying} /> : null}
     </section>
   );
 }

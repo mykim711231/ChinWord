@@ -13,10 +13,14 @@ export function ThemeListNav({
   items,
   currentId,
   label,
+  basePath = "/vocab/theme",
+  heading = "테마 목록",
 }: {
   items: ThemeItem[];
   currentId: string;
   label: string;
+  basePath?: string;
+  heading?: string;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -35,7 +39,7 @@ export function ThemeListNav({
       >
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-btn border border-divider bg-surface px-3 text-sm [&::-webkit-details-marker]:hidden">
           <List size={18} aria-hidden className="shrink-0 text-primary" />
-          <span className="text-muted">테마 목록</span>
+          <span className="text-muted">{heading}</span>
           <span className="min-w-0 flex-1 truncate font-semibold">{current.title}</span>
           <span className="shrink-0 text-xs text-muted">{items.length}개</span>
           <ChevronDown size={18} aria-hidden className="shrink-0" />
@@ -44,7 +48,7 @@ export function ThemeListNav({
           {items.map((item) => (
             <li key={item.id} className="border-b border-divider last:border-b-0">
               <Link
-                to={`/vocab/theme/${item.id}`}
+                to={`${basePath}/${item.id}`}
                 aria-current={item.id === currentId ? "page" : undefined}
                 onClick={() => { if (detailsRef.current) detailsRef.current.open = false; }}
                 className={
