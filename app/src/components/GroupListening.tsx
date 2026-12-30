@@ -295,7 +295,7 @@ export function GroupListeningPanels({
             </label>
             <p className="text-xs text-muted">
               {includeExamples ? `${noun} → 뜻 → 예문 → 예문 뜻 → 다음 ${noun}` : `${noun} → 뜻 → 다음 ${noun}`}
-              {includeExamples ? " · 예문이 없으면 {noun}만 읽어요." : null}
+              {includeExamples ? ` · 예문이 없으면 ${noun}만 읽어요.` : null}
             </p>
             <button
               type="button"
