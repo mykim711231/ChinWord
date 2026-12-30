@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Play, Repeat, Square } from "lucide-react";
 import { onPlaybackExit } from "@/lib/playbackLifecycle";
-import { speakSequenceWithKorean, speakAsync, cancelSpeak, unlock } from "@/lib/tts";
+import { speakSequenceWithKorean, speakAsync, speakKoreanAsync, cancelSpeak, unlock } from "@/lib/tts";
 import {
   buildPlan,
   VOCAB_PASSES,
@@ -96,7 +96,7 @@ export function useGroupListening({
     setLearn(null);
   }
 
-  /** 5회 학습 듣기 — 회차마다 표시를 바꿔 가며 전체 단어를 중국어로 재생. */
+  /** 5회 학습 듣기 — 회차마다 표시를 바꿔 가며 전체 단어를 중국어와 한국어 뜻으로 재생. */
   async function playLearning() {
     if (document.hidden || entries.length === 0) return;
     if (learn) {
@@ -139,11 +139,20 @@ export function useGroupListening({
         const st = plan[index];
         setLearn(st);
         setRevealed(false);
+        const entry = list[st.index];
+        const meaning = readKorean ? entry.meaning : "";
+        const sayMeaning = () => speakKoreanAsync(meaning, { rate: koreanRate, signal: ac.signal });
+        // 한글만 보는 회차는 뜻이 문제이므로 먼저 읽고, 떠올린 뒤 중국어로 확인한다.
+        const meaningFirst = st.display.showKo && !st.display.showZh && !st.display.showPinyin;
+        if (meaningFirst && meaning) {
+          await sayMeaning();
+          if (ac.signal.aborted) return;
+        }
         if (st.leadMs) {
           await sleep(st.leadMs);
           if (ac.signal.aborted) return;
         }
-        const text = list[st.index].word || list[st.index].pinyin;
+        const text = entry.word || entry.pinyin;
         const rate = Math.max(0.5, ttsRate * (st.rateMul ?? 1));
         await speakAsync(text, { rate, signal: ac.signal });
         if (ac.signal.aborted) return;
@@ -152,6 +161,12 @@ export function useGroupListening({
         const shadowMs = st.shadow ? Math.max(1500, text.length * 600) : 0;
         await sleep(Math.max(gap, st.revealAfter ? 1200 : 0) + shadowMs);
         if (ac.signal.aborted) return;
+        if (!meaningFirst && meaning) {
+          await sayMeaning();
+          if (ac.signal.aborted) return;
+          await sleep(gap);
+          if (ac.signal.aborted) return;
+        }
       }
       if (!ac.signal.aborted) {
         setLearnDone(true);
@@ -237,7 +252,7 @@ export function useGroupListening({
   return {
     groupId, total: entries.length, playing, playIndex, examplePlayIndex,
     learn, revealed, learnDone, themeDone, toggleDone,
-    learnMode, chooseLearnMode, includeExamples, setIncludeExamples,
+    learnMode, chooseLearnMode, includeExamples, setIncludeExamples, readKorean,
     playAll, playLearning, stopAll,
     activeId: entries[learn ? learn.index : playIndex ?? -1]?.id,
     examplePlayingId: examplePlayIndex === null ? undefined : entries[examplePlayIndex]?.id,
@@ -273,7 +288,7 @@ export function GroupListeningPanels({
 }) {
   const {
     total, playing, playIndex, learn, learnDone,
-    learnMode, chooseLearnMode, includeExamples, setIncludeExamples,
+    learnMode, chooseLearnMode, includeExamples, setIncludeExamples, readKorean,
     playAll, playLearning, stopAll,
   } = listening;
   const particle = "를"; // 단어·성어 모두 받침이 없다.
@@ -357,7 +372,7 @@ export function GroupListeningPanels({
                 </p>
               ) : null}
             </details>
-                <p className="text-xs text-muted">학습 듣기는 {noun} 음성만 재생해요.</p>
+                <p className="text-xs text-muted">학습 듣기는 예문 없이 {readKorean ? `${noun}와 한국어 뜻을 읽어요. 한글만 보는 회차는 뜻을 먼저 읽어요.` : `${noun} 음성만 재생해요.`}</p>
               </div>
             </details>
           </section>
